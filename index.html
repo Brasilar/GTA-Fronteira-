@@ -2365,7 +2365,7 @@ function passoCena(dt){const S=CENA,V=S.viat,W=S.W,fv=S.fv,o=S.pms,e=S.sus;S.t+=
  lentoT-=dt;if(lentoT<=0){lentoT=.5;gerenciaChunks();atualizaSatelite()}
  if(S.fase==='chega'){if(!S.propria){const k=suave(S.t/2),f=W(0,fv);V.x=S.de.x+(f.x-S.de.x)*k;V.z=S.de.z+(f.z-S.de.z)*k;V.a=S.a}if(S.t>=(S.propria?3:2.1))faseCena('abre')}
  else if(S.fase==='abre'){V.abre=suave(S.t/.6);if(S.t>=.75){
-   for(const [l,dl,df] of[[1,2.8,.8],[-1,-2.4,.2]]){const p=S.Wv(l*1.75,.7),q=S.Wv(l*.8,.7);o.push({x:q.x,z:q.z,a:S.va,walk:0,porta:p,assento:q,cam:[p,...S.rota(p,W(dl,df-1))]})}
+   for(const [l,dl,df,f] of[[1,2.8,.8,.7],[-1,-2.4,.2,.7],[1,3,-2.2,-.7],[-1,-2.8,-2.4,-.7]]){const p=S.Wv(l*1.75,f),q=S.Wv(l*.8,f);o.push({x:q.x,z:q.z,a:S.va,walk:0,porta:p,assento:q,cam:[p,...S.rota(p,W(dl,df-1))]})}
    const q=W(1.5,.2);S.sus={x:q.x,z:q.z,y:.12,a:S.a,walk:0,m:pick(NPCS),cam:[W(2.3,-1.6)],visivel:true};sirene.pause();sirene.currentTime=0;
    const i=S.s,mand=i.n>=5,proc=i.n+(i.n>1?' PROCESSOS':' PROCESSO');i.revelado=true;i.el.innerHTML=mand?'<b>MANDADO DE PRISÃO EM ABERTO</b>':'<b>'+proc+'</b>SERÁ LIBERADO';i.el.style.background=mand?'#b3151bdd':'#17703add';
    faseCena('desce')}}
@@ -2394,12 +2394,12 @@ function presaPorTiro(){
  cam.yaw=P.a;telaPresa.hidden=false;G.run=false;sirene.pause();tocador.pause();sirPol.pause();setTimeout(()=>{telaPresa.hidden=true;G.run=true},5000)}
 function acertouSuspeito(s){if(VOO||dist(P.x,P.z,s.c.x,s.c.z)<45)iniciaCena(s);else{s.c.ai=false;s.c.v=0;big('','Suspeito parado! Encoste atrás dele',2)}}
 const crimeM=crime;crime=function(n){if(POLM&&emViat())return;crimeM(n)};
-const fuzM=fuzil;fuzil=function(){if(!G.run||!emViat()||INT)return fuzM();{const p=agressor();if(p)return revida(p)}if(!podeAtirar())return presaPorTiro();
+const fuzM=fuzil;fuzil=function(){if(!G.run||!emViat()||INT)return fuzM();{const p=agressor();if(p)return revida(p)}if(!podeAtirar())return VOO?fuzM():presaPorTiro();
  if(!POLM){if(VOO)return fuzFab();return fuzM()}
  if(VOO){fuzFab();const s=POLM.alvos.find(s=>!s.feito&&s.c.hp<1e9);if(s){s.c.hp=1e9;acertouSuspeito(s)}return}
  const n=rastros.length;fuzM();if(rastros.length===n)return;const r=rastros[rastros.length-1],fx=Math.sin(r.a),fz=Math.cos(r.a);
  const s=POLM.alvos.find(s=>{if(s.feito)return false;const dx=s.c.x-r.x,dz=s.c.z-r.z,f=dx*fx+dz*fz;return f>0&&f<r.d+3&&Math.abs(dx*fz-dz*fx)<2});if(s)acertouSuspeito(s)};
-const atirarM=atirar;atirar=function(){if(!G.run||!emViat()||INT)return atirarM();{const p=agressor();if(p)return revida(p)}if(!podeAtirar())return presaPorTiro();atirarM()};
+const atirarM=atirar;atirar=function(){if(!G.run||!emViat()||INT)return atirarM();{const p=agressor();if(p)return revida(p)}if(!podeAtirar())return VOO?fuzM():presaPorTiro();atirarM()};
 const cairM=cair;cair=function(t,sub,cat){fimMissao();fimAtaque();AGR.clear();repT=0;
  if(VOO){VOO=null;PARK=null;DENTRO=false;TOPO=null;P.y=0;cam.pitch=.2;somHeli(0);solta()}cairM(t,sub,cat)};
 const misM=missoes;missoes=function(dt){if(!POLM)misM(dt)};
@@ -2407,7 +2407,7 @@ const misM=missoes;missoes=function(dt){if(!POLM)misM(dt)};
 const passoM=passo;passo=function(dt){
  if(CENA){passoCena(dt);return}
  passoM(dt);if(!G.run||AB)return;
- const v=emViat();if(v&&!emViatAntes&&!podeAtirar())big('ATENÇÃO!','Atire só em missão ou para revidar um ataque. Fora disso, será presa!',4);emViatAntes=v;
+ const v=emViat();if(v&&!emViatAntes&&!podeAtirar())big('ATENÇÃO!',VOO?'Atire só em missão ou para revidar. Fora disso, o caça da FAB intercepta!':'Atire só em missão ou para revidar um ataque. Fora disso, será presa!',4);emViatAntes=v;
  if(!POLM)return;
  for(const s of POLM.alvos)if(!s.feito&&!cars.includes(s.c))novoSuspeito(s);
  const feitos=POLM.alvos.filter(s=>s.feito).length;
