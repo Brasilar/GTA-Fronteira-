@@ -1311,7 +1311,7 @@ function render(){const dpr=Math.min(devicePixelRatio||1,1.5)*RES,w=Math.round(i
  for(const c of chunks.values())if(c.mR&&dist(c.x,c.z,P.x,P.z)<((VOO||JV)?850:450))draw(c.mR,I);
  {const ok=satOk();if(ok)satBind();for(const c of chunks.values())if(dist(c.x,c.z,P.x,P.z)<((VOO||JV)?850:450)){if(c.mT)draw(c.mT,I)}if(ok){satFim();gl.bindTexture(gl.TEXTURE_2D,atlasTex)}}
  for(const c of chunks.values())if(c.via){const d=dist(c.x,c.z,P.x,P.z);if(d<((VOO||JV)?1700:600)&&!(c.mesh&&d<((VOO||JV)?850:450)))draw(c.via,I)}
- for(const m of marcos)if(dist(m.x,m.z,P.x,P.z)<((VOO||JV)?850:450))draw(m.mesh,I);for(const b of window.BAND||[])if(dist(b.x,b.z,P.x,P.z)<900)draw(b.mesh,I);
+ for(const m of marcos)if(dist(m.x,m.z,P.x,P.z)<((VOO||JV)?850:450))draw(m.mesh,I);window.desenhaExtra&&window.desenhaExtra();for(const b of window.BAND||[])if(dist(b.x,b.z,P.x,P.z)<900)draw(b.mesh,I);
  for(const c of cars){if(dist(c.x,c.z,P.x,P.z)>220)continue;if(c.tipo==='policia'||c.tipo==='suv')drawTB(c);else{const k=c.tipo==='moto'?1:ESCV;draw(c.mesh,model(c.x,.12,c.z,c.a,0,k,k,k))}
   if(c.tipo==='moto'&&(c.ai||c===P.car)){const m=c===P.car?HEROINA:NPCS[0],fx=Math.sin(c.a),fz=Math.cos(c.a),rx=Math.cos(c.a),rz=-Math.sin(c.a),bx=c.x-fx*RIDE.z,bz=c.z-fz*RIDE.z,by=.12+RIDE.y;
    draw(m.t,model(bx,by,bz,c.a));for(const s of [-.14,.14])draw(m.leg,model(bx+rx*s,by+.9,bz+rz*s,c.a,RIDE.leg));for(const s of [-.37,.37])draw(m.arm,model(bx+rx*s,by+1.52,bz+rz*s,c.a,RIDE.arm))}
@@ -3035,18 +3035,20 @@ function acao(px,py){const E=ED;if(E.modo==='marca')return;
 /* gestos */
 const ded=new Map();let mov=0,pin=null,t0=0,ini=null;
 const meio=()=>{const [a,b]=[...ded.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1}};
-function anda_(dx,dy){const k=ED.D/innerHeight*1.2,cs=Math.cos(ED.yaw),sn=Math.sin(ED.yaw);ED.cx-=(dx*cs+dy*sn)*k;ED.cz-=(-dx*sn+dy*cs)*k;if(ED.modo==='marca'){P.x=ED.cx;P.z=ED.cz}}
+function anda_(dx,dy,px,py){const ponto=(a,b)=>{const {e,d}=raio(a,b);if(d[1]>-.05)return null;const t=-e[1]/d[1];return[e[0]+d[0]*t,e[2]+d[2]*t]};
+ const A=px===undefined?null:ponto(px-dx,py-dy),B=A&&ponto(px,py);
+ if(B){ED.cx-=B[0]-A[0];ED.cz-=B[1]-A[1]}else{const k=ED.D/innerHeight*1.8,cs=Math.cos(ED.yaw),sn=Math.sin(ED.yaw);ED.cx-=(dx*cs+dy*sn)*k;ED.cz-=(-dx*sn+dy*cs)*k}if(ED.modo==='marca'){P.x=ED.cx;P.z=ED.cz}}
 toque.addEventListener('pointerdown',e=>{e.preventDefault();try{toque.setPointerCapture(e.pointerId)}catch(_){}ded.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ded.size===1){mov=0;t0=performance.now();ini={x:e.clientX,y:e.clientY}}
  if(ded.size===2){pin={...meio(),D:ED.D};mov=99;if(ini&&ED.modo==='marca'&&!ED.mover){ini=null;pontos=[];marcaPontos();barraMarca()}ini=null}});
 toque.addEventListener('pointermove',e=>{const p=ded.get(e.pointerId);if(!p||!ED)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
- if(ded.size===2&&pin){const m=meio();ED.D=clamp(pin.D*pin.d/m.d,ED.modo==='obra'?2.5:8,160);anda_(m.x-pin.x,m.y-pin.y);pin.x=m.x;pin.y=m.y;return}
- mov+=Math.abs(dx)+Math.abs(dy);if(mov<8)return;
- if(ED.modo==='marca'){if(ED.mover)anda_(dx,dy);else if(ini){quadrado(ini,p.x,p.y);const t=$('czDica');if(t)t.textContent=pontos.length?'Quadrado de '+medida():'Arraste mais'}}
- else if(ED.ferr==='mover')anda_(dx,dy);else{ED.yaw-=dx*.008;ED.pitch=clamp(ED.pitch+dy*.006,.12,1.5)}});
+ if(ded.size===2&&pin){const m=meio();ED.D=clamp(pin.D*pin.d/m.d,ED.modo==='obra'?2.5:8,160);anda_(m.x-pin.x,m.y-pin.y,m.x,m.y);pin.x=m.x;pin.y=m.y;return}
+ mov+=Math.abs(dx)+Math.abs(dy);if(mov<14)return;
+ if(ED.modo==='marca'){if(ED.mover)anda_(dx,dy,p.x,p.y);else if(ini){quadrado(ini,p.x,p.y);const t=$('czDica');if(t)t.textContent=pontos.length?'Quadrado de '+medida():'Arraste mais'}}
+ else if(ED.ferr==='mover')anda_(dx,dy,p.x,p.y);else{ED.yaw-=dx*.012;ED.pitch=clamp(ED.pitch+dy*.009,.12,1.5)}});
 const fim=e=>{if(!ded.has(e.pointerId))return;ded.delete(e.pointerId);if(ded.size<2)pin=null;if(!ED)return;
  if(ED.modo==='marca'){if(!ded.size){ini=null;barraMarca()}return}
- if(e.type==='pointerup'&&!ded.size&&mov<8&&performance.now()-t0<700)acao(e.clientX,e.clientY)};
+ if(e.type==='pointerup'&&!ded.size&&mov<14&&performance.now()-t0<700)acao(e.clientX,e.clientY)};
 toque.addEventListener('pointerup',fim);toque.addEventListener('pointercancel',fim);
 toque.addEventListener('wheel',e=>{e.preventDefault();if(ED)ED.D=clamp(ED.D*(e.deltaY>0?1.12:.89),ED.modo==='obra'?2.5:8,160)},{passive:false});
 
@@ -3144,7 +3146,7 @@ window.__casa={escolher,CASAS,marcar,acao,editar,limpa,dados,linkDe,get ED(){ret
 #jTiro{right:calc(12px + var(--r));bottom:calc(186px + var(--b));background:#8a1020cc!important}#jSai{right:calc(88px + var(--r));bottom:calc(186px + var(--b))}
 #jAcel,#jFreio{display:none}#jSobe,#jDesce{width:92px!important;height:92px!important}#jSobe{right:calc(12px + var(--r))!important;bottom:calc(34px + var(--b))!important}#jDesce{right:calc(112px + var(--r))!important;bottom:calc(34px + var(--b))!important}
 #jTiro{right:calc(84px + var(--r))!important;bottom:calc(136px + var(--b))!important}#jSai{right:calc(12px + var(--r))!important;bottom:calc(136px + var(--b))!important}#jCab{right:calc(12px + var(--r));bottom:calc(214px + var(--b))}
-#jMira{width:150px!important;height:150px!important;margin:-75px!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#35ff6a}#jMira.trava{color:#ff3344}
+#jMira{width:82px!important;height:82px!important;margin:-41px!important;top:34%;border:0!important;border-radius:0!important;box-shadow:none!important;color:#35ff6a}#jMira.trava{color:#ff3344}
 #jEntra{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(170px + var(--b));z-index:6;border:2px solid #fff;border-radius:99px;background:#14478f;color:#fff;font:800 16px system-ui;padding:12px 20px;white-space:nowrap}
 body.jato .btn{display:none!important}body.jato #obj,body.jato #card,body.jato #nome,body.jato #rua{display:none!important}
 </style>
@@ -3329,7 +3331,7 @@ const AIM={x:0,y:0,p:null};let VISTA=null;
  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,fim)}
 /* direcao que passa pelo centro da mira na tela */
 function raioJato(){const [t,a]=lente(),n=v=>{const l=Math.hypot(...v)||1;return v.map(q=>q/l)},[o,al]=VISTA,f=n(al.map((q,i)=>q-o[i])),r=n([-f[2],0,f[0]]),u=crs3(r,f);
- return n(f.map((q,i)=>q+r[i]*AIM.x*t*a+u[i]*(.26+AIM.y)*t)) /* .26 = altura da mira (.16) + deslocamento .1 da camera */}
+ return n(f.map((q,i)=>q+r[i]*AIM.x*t*a+u[i]*(.42+AIM.y)*t)) /* .42 = altura da mira (.32) + deslocamento .1 da camera */}
 /* ponto da bala: sai do bico, sobe ate a linha da mira e segue no centro dela (camera atual) */
 function pontoBala(b,s){const [o,al]=VISTA,r=raioJato(),k=Math.max(0,1-(s-b.s0)/110);return o.map((q,i)=>q+r[i]*s+b.fora[i]*k)}
 function passoJato(dt){bPouso.style.display=JATO.fase==='ar'?'':'none';const h=JATO,R=pista();G.stars=0;G.bust=0;
@@ -3384,7 +3386,7 @@ function passoJato(dt){bPouso.style.display=JATO.fase==='ar'?'':'none';const h=J
 function combate_(dt,h){const fx=Math.sin(h.a),fz=Math.cos(h.a);let mira_=null,md=.985;
  const olho=VISTA?VISTA[0]:[h.x,h.y,h.z],raio=VISTA?raioJato():[fx,h.pit,fz];
  for(const e of h.inimigos.concat(AR.filter(q=>q.alvo))){const v=[e.x-olho[0],e.y-olho[1],e.z-olho[2]],d=Math.hypot(...v)||1,c=(v[0]*raio[0]+v[1]*raio[1]+v[2]*raio[2])/d;if(d<480&&c>md){md=c;mira_=e}}
- $('jMira').style.left=(50+AIM.x*50)+'%';$('jMira').style.top=(42-AIM.y*50)+'%';
+ $('jMira').style.left=(50+AIM.x*50)+'%';$('jMira').style.top=(34-AIM.y*50)+'%';
  $('jMira').classList.toggle('trava',!!mira_);h.cd-=dt;
  if((B2.tiro||K.t||K.f)&&h.cd<=0&&h.fase==='ar'){h.cd=.16;const alvo_=olho.map((q,i)=>q+raio[i]*350),v0=[alvo_[0]-h.x,alvo_[1]-h.y,alvo_[2]-h.z],n0=Math.hypot(...v0)||1;let d=v0.map(q=>q/n0);if(mira_){const t=md/520,v=[mira_.x+Math.sin(mira_.a)*mira_.v*t-h.x,mira_.y-h.y,mira_.z+Math.cos(mira_.a)*mira_.v*t-h.z],n=Math.hypot(...v)||1;d=v.map(q=>q/n)}
   const bico=[h.x+fx*9,h.y,h.z+fz*9],s0=bico.reduce((t,q,i)=>t+(q-olho[i])*raio[i],0);h.tiros.push({x:bico[0],y:bico[1],z:bico[2],d,t:1.5,s0,s:s0,fora:bico.map((q,i)=>q-olho[i]-raio[i]*s0)});beep(160,.05,'square',.07)}
@@ -3540,6 +3542,118 @@ function boasVindas(){big('BEM-VINDO A PONTA PORÃ','Princesinha dos Ervais',3.5
 const iniciar0=iniciar;iniciar=function(i){const m=MISS[i],c=HISTORIAS[m.n];if(CINE)return;if(!c||vistas.has(m.n))return iniciar0(i);vistas.add(m.n);
  limpar();oferta=null;cooldown=3;document.body.classList.add('emcena');
  setTimeout(()=>abre({sup:'MISSÃO '+(i+1),t:m.n.toUpperCase(),cenas:c},()=>iniciar0(i)),0)};
+})();
+</script>
+<script>
+/* ===== marcas na rua, igreja de frente, taxi e voz em MP3 ===== */
+(()=>{
+const FRASES=[
+ 'Senhor turista, bem-vindo a Ponta Porã. Aqui você deve tomar cuidado e respeitar os taxistas.',
+ 'Na rodoviária do Paraguai é obrigatório pegar um táxi.',
+ 'Aqui é a rodoviária do Paraguai. O senhor tem que pegar o táxi.',
+ '¡Bienvenido, señor! El taxi amarillo lo está esperando.',
+ 'Entre no táxi amarelo.',
+ 'Siga a linha até o final para poder voar.',
+ 'Faça o retorno na cabeceira, seguindo a curva.',
+ 'Em posição para voar. Segure subir.',
+ 'Missão iniciada. Siga o caça e a linha verde.',
+ 'Voltando para o aeroporto. Pouso automático.',
+ 'Pouso perfeito.'];
+/* voz gravada: se existir o MP3 da frase ele toca no lugar da voz do navegador, tambem sem internet */
+if(!window.speechSynthesis){window.speechSynthesis={speak(){},cancel(){},getVoices:()=>[]};window.SpeechSynthesisUtterance=function(t){this.text=t}}
+const limpo=t=>String(t).toLowerCase().replace(/[^a-z0-9áàâãéêíóôõúçñ]+/g,' ').trim();
+const roteiro=()=>FRASES.concat((window.FRASES_CINE||[]));
+let som=null;const fala0=speechSynthesis.speak.bind(speechSynthesis),cala0=speechSynthesis.cancel.bind(speechSynthesis);
+speechSynthesis.cancel=()=>{if(som){som.pause();som=null}cala0()};
+speechSynthesis.speak=async u=>{const i=roteiro().findIndex(f=>limpo(f)===limpo(u.text)),b=i<0?null:await ler('voz:'+(i+1));
+ if(!b)return fala0(u);if(som)som.pause();som=new Audio(URL.createObjectURL(b));u.onstart&&u.onstart();som.onended=()=>u.onend&&u.onend();som.play().catch(()=>fala0(u))};
+const pausa=document.getElementById('pausa'),botao=(t,f)=>{const b=document.createElement('button');b.className='go s';b.textContent=t;b.onclick=f;pausa.appendChild(b)};
+const arq=document.createElement('input');arq.type='file';arq.accept='audio/*';arq.multiple=true;arq.hidden=true;document.body.appendChild(arq);
+arq.onchange=()=>{let n=0;for(const f of arq.files){const num=parseInt(f.name,10);if(num>0){grava('voz:'+num,f);n++}}big('VOZES',n+' áudios guardados no aparelho',3)};
+botao('🎙️ Carregar vozes (MP3)',()=>arq.click());
+
+/* falas na tela, uma de cada vez */
+const cx=document.createElement('div');cx.style.cssText='position:fixed;left:12px;right:12px;top:40%;z-index:9;background:#000c;color:#fff;border-left:5px solid #f5c400;border-radius:8px;padding:10px 14px;font:700 15px system-ui;display:none;pointer-events:none';document.body.appendChild(cx);
+let fila=[],ate=0;
+const dizer=(quem,n,lang)=>fila.push([quem,FRASES[n],lang||'pt-BR']);
+setInterval(()=>{const t=performance.now();if(t<ate)return;const f=fila.shift();if(!f){cx.style.display='none';return}
+ cx.textContent=f[0]+': '+f[1];cx.style.display='';ate=t+2000+f[1].length*65;
+ if(G.som){const u=new SpeechSynthesisUtterance(f[1]);u.lang=f[2];speechSynthesis.cancel();speechSynthesis.speak(u)}},300);
+
+/* ponto na rua por onde passa carro */
+function ruaPerto(x,z){const i=Math.floor(x/100),j=Math.floor(z/100);let m=null,d=1e9;for(let r=1;r<=7&&!m;r=r*2+1)for(let a=i-r;a<=i+r;a++)for(let b=j-r;b<=j+r;b++)for(const n of gradeNos.get(chave(a,b))||[]){if(!n.adj.some(e=>e.car)||predioEm(n.x,n.z))continue;const q=dist(x,z,n.x,n.z);if(q<d){d=q;m=n}}return m||noPerto(x,z)}
+
+/* igreja: no terreno livre ao lado, 2x maior, de frente para a Avenida Brasil */
+const monta0=montaMarcos;let igFeita=null;
+montaMarcos=function(){const l=LUGARES.find(q=>q.id==='igreja');
+ if(l&&l.p&&PREDIOS.length&&(igFeita!==PREDIOS||l.p!==l.ig)){let salva=null;try{salva=JSON.parse(localStorage.getItem('igreja-pos'))}catch(e){}
+  if(!salva){const o=paraXZ(-22.53594,-55.72906);let av=null,d=1e9;for(const v of RUAS)if(/(avenida|av\.?) brasil/i.test(v.nome))for(const p of v.pts){const q=dist(p.x,p.z,o.x,o.z);if(q<d){d=q;av=p}}
+   av=av||ruaPerto(o.x,o.z);let best=1e18;
+   for(let dx=-90;dx<=90;dx+=6)for(let dz=-90;dz<=90;dz+=6){const x=o.x+dx,z=o.z+dz,a=Math.atan2(av.x-x,av.z-z),c=Math.cos(a),n=Math.sin(a);let ruim=0;
+    for(let u=-14;u<=14;u+=7)for(let w=-24;w<=33;w+=7){const X=x+u*c+w*n,Z=z-u*n+w*c;if(naPista(X,Z,1)||predioEm(X,Z))ruim++}
+    const nota=ruim*1000+Math.hypot(dx,dz);if(nota<best){best=nota;salva={x,z,a}}}}
+  l.p=l.ig={x:salva.x,z:salva.z};l.rot=salva.a;l.esc=2;l.fixo=true;l.oc=[salva.x,salva.z,26];igFeita=PREDIOS}
+ monta0()};
+{const b=document.createElement('button');b.className='go s';b.textContent='⛪ Colocar a igreja aqui, de frente para mim';
+ b.onclick=()=>{const x=P.x+Math.sin(P.a)*48,z=P.z+Math.cos(P.a)*48;localStorage.setItem('igreja-pos',JSON.stringify({x,z,a:Math.atan2(P.x-x,P.z-z)}));igFeita=null;montaMarcos();voltar()};document.getElementById('pausa').appendChild(b)}
+
+/* carros proprios: taxi amarelo */
+const frota={};
+function carroDe(k,q){let c=frota[k];if(c&&cars.includes(c)&&(c===P.car||dist(c.x,c.z,q.x,q.z)<40))return c;
+ const n=ruaPerto(q.x,q.z),e=n.adj.find(e=>e.car)||n.adj[0],a=Math.atan2(e.n.x-n.x,e.n.z-n.z);
+ c=frota[k]=novoCarro(n.x+Math.cos(a)*3,n.z-Math.sin(a)*3,a,0xf5c400,'carro',false);c.a=a;return c}
+function rodoviaria(){let q=null;try{q=JSON.parse(localStorage.getItem('rodoviaria-py'))}catch(e){}if(q)return q;
+ const casa=paraXZ(-22.54925,-55.7387),l=LOCAIS.find(o=>/terminal.*(omnibus|ómnibus)|rodovi[aá]ria.*(pedro|paraguai)/i.test(o.n));return ruaPerto(l?l.x:casa.x,l?l.z:casa.z)}
+botao('🚏 Marcar rodoviária do Paraguai aqui',()=>{localStorage.setItem('rodoviaria-py',JSON.stringify({x:P.x,z:P.z}));big('RODOVIÁRIA','Posição salva',2);voltar()});
+
+/* filme curto desenhado na tela; toque para pular */
+function filme(tipo,titulo,sub,depois){const cv=document.createElement('canvas'),g=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,dur=tipo==='carga'?3200:4500;
+ cv.style.cssText='position:fixed;inset:0;z-index:95';document.body.appendChild(cv);const antes=G.run;G.run=false;let t0=0,fim=false;
+ const acaba=()=>{if(fim)return;fim=true;cv.remove();G.run=antes;depois&&depois()};cv.onclick=acaba;
+ const poly=(c,p)=>{g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));g.fill()},bola=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+ /* sedã futurista proprio */
+ const seda=(x,y,u,giro,mala)=>{poly('#aab4c2',[[x-10*u,y],[x-9.6*u,y-2.3*u],[x-5*u,y-3*u],[x-2*u,y-4.7*u],[x+3*u,y-4.6*u],[x+6*u,y-3*u],[x+10*u,y-2*u],[x+10.3*u,y]]);
+  poly('#0d1622',[[x-3.8*u,y-3.1*u],[x-1.7*u,y-4.3*u],[x+2.7*u,y-4.2*u],[x+4.9*u,y-3*u]]);poly('#5c6675',[[x-10*u,y],[x+10.3*u,y],[x+9.5*u,y+.7*u],[x-9.5*u,y+.7*u]]);
+  g.fillStyle='#35e6ff';g.fillRect(x+8*u,y-2.2*u,2.2*u,.3*u);g.fillStyle='#ff2a3c';g.fillRect(x-9.8*u,y-2*u,1.6*u,.35*u);
+  if(mala)poly('#8893a3',[[x-9.6*u,y-2.3*u],[x-10.4*u,y-5.2*u],[x-9.4*u,y-5.4*u],[x-5*u,y-3*u]]);
+  for(const k of[-6.2,6.2]){bola(x+k*u,y+.4*u,1.9*u,'#05070a');bola(x+k*u,y+.4*u,1.1*u,'#8d99a8');g.strokeStyle='#35e6ff';g.lineWidth=u*.25;g.beginPath();g.moveTo(x+k*u-Math.cos(giro)*u,y+.4*u-Math.sin(giro)*u);g.lineTo(x+k*u+Math.cos(giro)*u,y+.4*u+Math.sin(giro)*u);g.stroke()}};
+ const gente=(x,y,u,passo,caixa)=>{g.strokeStyle='#1d2b4a';g.lineWidth=u*.8;g.lineCap='round';g.beginPath();g.moveTo(x-Math.sin(passo)*u,y);g.lineTo(x,y-2.4*u);g.lineTo(x+Math.sin(passo)*u,y);g.stroke();
+  g.lineWidth=u*1.4;g.strokeStyle='#2f6fd0';g.beginPath();g.moveTo(x,y-2.4*u);g.lineTo(x,y-5*u);g.stroke();bola(x,y-6.4*u,u,'#d9a57c');if(caixa){g.fillStyle='#b9772f';g.fillRect(x+.3*u,y-5*u,2.4*u,2*u)}};
+ const anda=agora=>{if(fim)return;t0=t0||agora;const k=(agora-t0)/dur;if(k>=1)return acaba();const u=W/34,chao=H*.66;
+  const c=g.createLinearGradient(0,0,0,H);c.addColorStop(0,'#070b1f');c.addColorStop(.65,'#c2541f');c.addColorStop(1,'#141018');g.fillStyle=c;g.fillRect(0,0,W,H);
+  for(let i=0;i<14;i++){g.fillStyle='#0b0a14';const h=H*(.06+.1*((i*37)%11)/11);g.fillRect(i*W/13-(tipo==='fim'?(k*W*.3)%(W/13):0),chao-h,W/15,h)}
+  g.fillStyle='#17171d';g.fillRect(0,chao,W,H-chao);
+  if(tipo==='carga'){seda(W*.6,chao+2*u,u,0,k<.85);const v=Math.min(1,(k%.42)/.36),x=W*.04+(W*.6-11*u-W*.04)*v;if(k<.84)gente(x,chao+3*u,u*.9,k*60,v<.95);
+   g.fillStyle='#b9772f';for(let i=0;i<Math.min(2,Math.floor(k/.42+.1));i++)g.fillRect(W*.6-9*u+i*1.4*u,chao-1.4*u-i*u,2*u,1.6*u);g.fillStyle='#35e6ff';g.fillRect(W*.15,H*.82,W*.7*k,8)}
+  else{const x=-12*u+(W+24*u)*(k<.4?k/.4*.5:k<.7?.5:.5+(k-.7)/.3*.5);seda(x,chao+2*u,u,k*40,false);
+   for(let i=0;i<60;i++){g.fillStyle=['#ffd23a','#35e6ff','#ff4a6a','#5dff8a'][i%4];g.fillRect((i*97)%W,((i*53+k*H*(1.2+i%3*.3))%H),5,9)}}
+  g.textAlign='center';g.fillStyle='#fff';g.font='900 '+Math.min(34,W/12)+'px Impact,system-ui';g.fillText(titulo,W/2,H*.2);g.font='700 17px system-ui';g.fillStyle='#ffe38a';g.fillText(sub,W/2,H*.2+32);
+  requestAnimationFrame(anda)};requestAnimationFrame(anda)}
+const missoes0=missoes;missoes=function(dt){const M=G.mi;missoes0(dt);if(M&&!G.mi&&M.k>=M.steps.length)filme('fim','MISSÃO CUMPRIDA',M.m.n+'  +R$ '+M.m.p)};
+
+/* embarque: para o carro, o passageiro anda ate o porta-malas e a mala entra */
+const embarca=(alvo_,txt)=>{let f=0;return{x:alvo_.x,z:alvo_.z,txt,car:1,test(){const s=this;if(f===2)return true;if(f||!P.car||dist(P.x,P.z,s.x,s.z)>14)return false;
+ f=1;P.car.v=0;filme('carga','CARREGANDO','Malas no porta-malas',()=>f=2);return false}}};
+window.desenhaExtra=()=>{for(const k in frota){const c=frota[k];if(!cars.includes(c))continue;draw(CUBE,model(c.x,(c.y||0)+2,c.z,c.a,0,1.1,.35,.5),1,1,1)}
+};
+
+/* historia: chegada do turista e o taxi */
+const base=MISS.length;
+MISS.push(
+ {n:'Senhor turista',d:'Bem-vindo a Ponta Porã. Vá até a rodoviária do Paraguai.',p:200,mk:()=>{dizer('Guia',0);dizer('Guia',1);const q=rodoviaria();return{steps:[GO(q,'Vá até a rodoviária do Paraguai',{r:20})]}}},
+ {n:'Só de táxi',d:'Na rodoviária do Paraguai é obrigatório pegar táxi.',p:350,mk:()=>{const q=rodoviaria(),c=carroDe('taxi',q),d=LUGARES.find(l=>l.id==='china').p;dizer('Guia',2);dizer('Guia',4);dizer('Taxista',3,'es-ES');
+  return{steps:[{txt:'Entre no táxi amarelo (botão ENTRAR)',x:c.x,z:c.z,test:()=>P.car===frota.taxi},GO(d,'Siga de táxi até o Shopping China',{car:1,r:20})]}}});
+prox=()=>{const ordem=[base,base+1,...MISS.keys()];const i=ordem.find(i=>!G.done[i]);return i===undefined?0:i};
+
+const inicia0=iniciar;iniciar=function(i){inicia0(i);const M=G.mi;if(!M)return;
+ if(M.m.n==='Tereré gelado')filme('carga','CARREGANDO','Tereré e gelo no porta-malas');
+ if(M.m.n==='Corrida de táxi'){const c=carroDe('taxi',P),a=M.steps[0];M.steps[0]=embarca(a,a.txt);M.steps.unshift({txt:'Entre no táxi amarelo (botão ENTRAR)',x:c.x,z:c.z,test:()=>P.car===frota.taxi})}
+ for(const s of M.steps)if(s.x!==undefined&&gradeNos.size){const n=ruaPerto(s.x,s.z);if(n){s.x=n.x;s.z=n.z}}};
+
+window.ROTEIRO=roteiro;
+const alvo0=alvo;alvo=function(){const a=alvo0();if(a&&!G.wp&&!G.thief&&a.x!==undefined&&!a.naRua&&gradeNos.size){const n=predioEm(a.x,a.z)&&ruaPerto(a.x,a.z);if(n){a.x=n.x;a.z=n.z}a.naRua=true}return a};
+/* a historia comeca sozinha, logo no inicio do jogo */
+const auto=setInterval(()=>{if(G.done[base])return clearInterval(auto);if(G.run&&!G.mi&&gradeNos.size&&!document.body.classList.contains('emcena')&&!document.body.classList.contains('jato')&&!document.querySelector('#inicio:not([hidden]),#pausa:not([hidden])')){clearInterval(auto);oferta=null;iniciar(base)}},1500);
 })();
 </script>
 </body>
