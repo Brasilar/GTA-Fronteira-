@@ -3643,7 +3643,7 @@ const inicia0=iniciar;iniciar=function(i){inicia0(i);const M=G.mi;if(!M)return;
  if(M.m.n==='Corrida de táxi'){const c=carroDe('taxi',P),a=M.steps[0];M.steps[0]=embarca(a,a.txt);M.steps.unshift({txt:'Entre no táxi amarelo (botão ENTRAR)',x:c.x,z:c.z,test:()=>P.car===frota.taxi})}
  for(const s of M.steps)if(s.x!==undefined&&gradeNos.size){const n=ruaPerto(s.x,s.z);if(n){s.x=n.x;s.z=n.z}}};
 
-window.ROTEIRO=roteiro;
+window.ROTEIRO=roteiro;window.ruaPerto=ruaPerto;
 const alvo0=alvo;alvo=function(){const a=alvo0();if(a&&!G.wp&&!G.thief&&a.x!==undefined&&!a.naRua&&gradeNos.size){const n=predioEm(a.x,a.z)&&ruaPerto(a.x,a.z);if(n){a.x=n.x;a.z=n.z}a.naRua=true}return a};
 /* a historia comeca sozinha, logo no inicio do jogo */
 const auto=setInterval(()=>{if(G.done[window.VI??base])return clearInterval(auto);if(G.run&&!G.mi&&gradeNos.size&&!document.body.classList.contains('emcena')&&!document.body.classList.contains('jato')&&!document.querySelector('#inicio:not([hidden]),#pausa:not([hidden])')){clearInterval(auto);oferta=null;iniciar(window.VI??base)}},1500);
@@ -3901,7 +3901,7 @@ const misA=missoes;missoes=function(dt){
   const p=k===0&&PARK?{x:PARK.x,z:PARK.z}:pousoParque();
   s.x=p.x;s.z=p.z;s.r=k===1?12:8;s.cor=[1,.85,.15];s.naRua=true;if(k===1&&rota.length>1)rota[1]={x:p.x,z:p.z};}
  if(M&&!G.mi&&M.k>=M.steps.length){
-  if(M.i===VI){const p=atras();oferta={x:p.x,z:p.z,r:4,escolher:true};cooldown=0;bigT=0,$('big').style.opacity=0}
+  if(M.i===VI){const p=atras();oferta={x:p.x,z:p.z,r:4};cooldown=0;bigT=0,$('big').style.opacity=0}
   else terminou()}};
 const cenaA=encerraCena;encerraCena=function(){const antes=POLM;cenaA();if(antes&&!POLM)terminou()};
 
@@ -3918,8 +3918,7 @@ const passoA=passo;passo=function(dt){
   if(VOO){const p=(teto(VOO.x,VOO.z)<=0&&!noPq(VOO.x,VOO.z,4))?VOO:livre(VOO.x,VOO.z,4,90,5);pousar_(p.x,p.z);return}
   if(P.car){P.car.v=0;entrar()}
   sair=false;return}
- if(querEscolher&&!P.car&&!VOO){querEscolher=false;helicopteroPerto();carroPerto();
-  setTimeout(function t(){if(G.mi||JATO)return;if(!G.run||CINE)return setTimeout(t,800);escolher()},1500)}};
+ if(querEscolher&&!P.car&&!VOO){querEscolher=false;helicopteroPerto();carroPerto()}};
 
 /* ---------- gangue: nao atira no voo ate o parque; depois a mira trava nela ---------- */
 const guerraA=guerraAerea;guerraAerea=function(dt){if(obrigado()){AGR.clear();repT=0;return}guerraA(dt)};
