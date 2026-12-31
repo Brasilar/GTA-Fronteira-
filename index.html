@@ -713,6 +713,7 @@ function prisma(m,poly,hwf,col,o={}){const n=poly.length;let A=0;for(let i=0;i<n
 /* conversao pixel da vista lateral -> metros (z para frente, y para cima) */
 const VX=o=>({Z:px=>(o.xm-px)/o.S,Y:py=>(o.yg-py)/o.S});
 function bpx(m,V,x0,x1,y0,y1,xc,wd,col){const z0=V.Z(x1),z1=V.Z(x0),a=V.Y(y1),b=V.Y(y0);m.box(xc,(a+b)/2,(z0+z1)/2,wd,b-a,z1-z0,col)}
+function bpxL(m,V,x0,x1,y0,y1,xc,wd,col){bpx(m,V,x0,x1,y0,y1,xc,wd,col);(m.lant=m.lant||[]).push({x:xc,y:(V.Y(y0)+V.Y(y1))/2,z:V.Z(x1),w:wd,h:Math.abs(V.Y(y0)-V.Y(y1))})}
 function vidroLado(m,V,pts,hwf,col,off){for(const s of [-1,1])fan(m,pts.map(([x,y])=>{const yy=V.Y(y);return[s*(hwf(yy)+off),yy,V.Z(x)]}),col,[s,0,0])}
 /* faixa sobre uma aresta inclinada do habitaculo (para-brisa / vidro traseiro): devolve os 4 cantos */
 function arestaQuad(e0,e1,hwf,t0,t1,mg,off){const dz=e1[0]-e0[0],dy=e1[1]-e0[1],L=Math.hypot(dz,dy);let nz=dy/L,ny=-dz/L;if(ny<0){nz=-nz;ny=-ny}
@@ -789,14 +790,14 @@ function tipoMesh(cor){const m=new MB(),c=hex(cor),o={S:143.4,xm:336,yg:682},V=V
  /* para-choques pretos, grade, farois, lanternas */
  bpx(m,V,36,176,598,650,0,1.78,preto);bpx(m,V,36,170,640,656,0,1.7,cinza);bpx(m,V,598,636,596,652,0,1.78,preto);bpx(m,V,606,634,640,656,0,1.7,cromo);
  bpx(m,V,38,52,572,596,0,.9,preto);for(const y of [575,581,587])bpx(m,V,36,50,y,y+2,0,.8,cromo);
- for(const s of [-1,1]){bpx(m,V,40,84,563,598,s*.6,.3,hex(0xe2e7ea));bpx(m,V,40,50,586,596,s*.6,.31,hex(0xe8a53a));bpx(m,V,612,634,542,592,s*.66,.28,hex(0x8a1c24));bpx(m,V,628,634,584,592,s*.66,.28,hex(0xe8e8e8));
+ for(const s of [-1,1]){bpx(m,V,40,84,563,598,s*.6,.3,hex(0xe2e7ea));bpx(m,V,40,50,586,596,s*.6,.31,hex(0xe8a53a));bpxL(m,V,612,634,542,592,s*.66,.28,hex(0x8a1c24));bpx(m,V,628,634,584,592,s*.66,.28,hex(0xe8e8e8));
   bpx(m,V,212,240,520,532,s*(hwB+.07),.1,preto);bpx(m,V,196,470,596,601,s*(hwB+.008),.02,cinza);for(const x of [345,468])bpx(m,V,x,x+26,545,550,s*(hwB+.012),.03,preto)}
  bpx(m,V,40,48,606,624,0,.42,hex(0xf2f2ee));bpx(m,V,626,634,556,576,0,.42,hex(0xf2f2ee));
  /* rodas */
  for(const s of [-1,1])for(const x of [158,545]){const z=Z(x);disco(m,s*(hwB+.006),.3,z,.39,preto);roda(m,s*(hwB-.06),.31,z,.31,.2,hex(0x151517),hex(0xc2c6cc),.19);disco(m,s*(hwB+.044),.31,z,.04,preto,6)}
  /* nome nas laterais */
  for(const s of [-1,1])m.plate(s*(hwB+.016),.6,-.2,1.25,.2,s*Math.PI/2,T.emaL);
- return m.done()}
+ const r_=m.done();r_.lant=m.lant;return r_}
 
 /* ---------- Saveiro (picape azul) ---------- */
 function saveiroMesh(cor){const m=new MB(),c=hex(cor),o={S:84.5,xm:213,yg:868},V=VX(o),{Z,Y}=V,pt=a=>[Z(a[0]),Y(a[1])];
@@ -815,11 +816,11 @@ function saveiroMesh(cor){const m=new MB(),c=hex(cor),o={S:84.5,xm:213,yg:868},V
  /* para-choques, plasticos pretos, farois, lanternas */
  bpx(m,V,18,62,822,856,0,1.8,preto);bpx(m,V,22,34,838,846,0,.9,cromo);bpx(m,V,368,402,800,852,0,1.8,preto);bpx(m,V,372,401,830,836,0,1.7,cromo);
  bpx(m,V,28,36,790,816,0,.5,preto);disco(m,0,Y(803),Z(25),.045,cromo,8);
- for(const s of [-1,1]){bpx(m,V,28,66,795,822,s*.62,.32,hex(0xe2e7ea));bpx(m,V,386,400,783,826,s*.78,.2,hex(0x9a1a22));bpx(m,V,100,325,820,844,s*(hwB+.012),.03,preto);bpx(m,V,112,318,836,840,s*(hwB+.024),.02,cromo);
+ for(const s of [-1,1]){bpx(m,V,28,66,795,822,s*.62,.32,hex(0xe2e7ea));bpxL(m,V,386,400,783,826,s*.78,.2,hex(0x9a1a22));bpx(m,V,100,325,820,844,s*(hwB+.012),.03,preto);bpx(m,V,112,318,836,840,s*(hwB+.024),.02,cromo);
   bpx(m,V,120,134,762,776,s*(hwB+.07),.1,preto)}
  for(const s of [-1,1])for(const x of [93,333]){const z=Z(x);disco(m,s*(hwB+.01),.34,z,.5,preto);roda(m,s*(hwB-.06),.335,z,.335,.21,hex(0x151517),hex(0x9aa0a8),.23);disco(m,s*(hwB+.048),.335,z,.09,hex(0x222428),8)}
  for(const s of [-1,1])m.plate(s*(hwB+.02),.7,-.15,1.2,.2,s*Math.PI/2,T.emaL);
- return m.done()}
+ const r_=m.done();r_.lant=m.lant;return r_}
 
 /* ---------- Blazer (viatura nova) ---------- */
 function blazerMesh(){const m=new MB(),o={S:104.9,xm:276.5,yg:835},V=VX(o),{Z,Y}=V,pt=a=>[Z(a[0]),Y(a[1])];
@@ -848,7 +849,7 @@ function blazerMesh(){const m=new MB(),o={S:104.9,xm:276.5,yg:835},V=VX(o),{Z,Y}
  /* traseira */
  m.plate(.44,Y(704),Z(524)-.012,.4,.095,Math.PI,T.tel190);
  bpx(m,V,520,528,700,780,0,2*hwB-.06,navy);bpx(m,V,516,530,770,800,0,1.8,preto);bpx(m,V,516,528,716,722,0,1.6,cinza);
- for(const s of [-1,1]){bpx(m,V,472,516,697,717,s*.74,.3,hex(0xb01c24));bpx(m,V,508,520,786,794,s*.7,.25,hex(0x7a1218))}
+ for(const s of [-1,1]){bpxL(m,V,472,516,697,717,s*.74,.3,hex(0xb01c24));bpx(m,V,508,520,786,794,s*.7,.25,hex(0x7a1218))}
  /* frente: para-choque, grade, farois, quebra-mato */
  bpx(m,V,34,70,740,794,0,1.84,navy);bpx(m,V,42,58,752,770,0,.95,preto);for(const y of [756,762,768])bpx(m,V,40,56,y,y+2,0,.85,hex(0x7b7f86));
  for(const s of [-1,1]){bpx(m,V,40,86,722,756,s*.62,.33,hex(0xdfe4e8));rod(m,[s*.5,Y(790),Z(30)],[s*.5,Y(742),Z(30)],.05,.05,preto);bpx(m,V,26,40,745,752,s*.5,.07,preto)}
@@ -859,7 +860,7 @@ function blazerMesh(){const m=new MB(),o={S:104.9,xm:276.5,yg:835},V=VX(o),{Z,Y}
  /* barra de luz (base) e antena */
  const yt=Y(639)+.012;m.box(0,yt+.05,Z(302),1.16,.1,.3,hex(0xdadde0));m.box(0,yt+.1,Z(302),1.18,.02,.32,hex(0x2a2c30));rod(m,[.5,yt,Z(450)],[.46,yt+.55,Z(458)],.015,.015,preto);
  for(const s of [-1,1])rod(m,[s*(hwT-.05),yt-.012,Z(236)],[s*(hwT-.05),yt-.012,Z(450)],.035,.035,preto);
- return m.done()}
+ const r_=m.done();r_.lant=m.lant;return r_}
 
 /* ---------- scooter infantil com assento ---------- */
 const LEDS={0xc8201f:0xff4fd8,0x1b1b1d:0x3a7bff,0xe45aa5:0xff6ad5,0x1d85d6:0x2fe0ff,0xf0861a:0xffc040};
@@ -882,7 +883,7 @@ function scooterMesh(cor){const m=new MB(),c=hex(cor),led=hex(LEDS[cor]||0xff4fd
  m.box(.09,.6,.4,.08,.08,.07,clara);m.box(.0,1.1,.24,.12,.05,.05,preto);
  /* nome */
  for(const s of [-1,1])m.plate(s*.162,.3,-.4,.42,.075,s*Math.PI/2,T.emaL);
- return m.done()}
+ const r_=m.done();r_.lant=m.lant;return r_}
 
 /* ---------- escolha do modelo ---------- */
 function carMesh(cor,tipo){return tipo==='moto'?scooterMesh(cor):tipo==='pickup'?saveiroMesh(cor):(tipo==='policia'||tipo==='suv')?CUBE:tipoMesh(cor)}
@@ -1307,11 +1308,52 @@ let tempo=0;const BALA=(()=>{const m=new MB();m.box(0,0,0,.25,.25,.5,[1,1,1]);re
 let RES=1;
 /* ===== noite: a cidade escurece e as luzes acendem (18h as 6h no relogio do jogo) ===== */
 const noite=()=>{const h=G.hora/60;return h>=18?Math.min(1,(h-18)*2):h<5.5?1:h<6?(6-h)*2:0};
-let LZ=null;
+let LZ=null,PC=null;
+function atualizaLuzes(){const k=RUAS.length+'/'+PREDIOS.length+'/'+LUGARES.reduce((t,l)=>t+(l.p?Math.round(l.p.x+l.p.z):0),0);if(!LZ||LZ.chave!==k)montaLuzes(k)}
+const CEL_L=200,CELS=new Map();let LIM=0;
+function soltaCel(){for(const c of CELS.values()){if(c.b)gl.deleteBuffer(c.b);if(c.mesh)gl.deleteBuffer(c.mesh.b)}CELS.clear()}
+function montaCel(c){const ch=[],m=new MB(),cinza=hex(0x555b63),lamp=hex(0xffe2a0);
+ for(const [x,z,ux,uz,lado,w,av] of c.q){const cor=av?[1,.88,.62]:[1,.68,.3],ang=Math.atan2(ux,uz),nx=-uz*lado,nz=ux*lado,o=w/2+.7,px=x+nx*o,pz=z+nz*o,hx=px-nx*1.8,hz=pz-nz*1.8,cx=x+nx*w*.12,cz=z+nz*w*.12,rl=av?10:8,rt=Math.min(7,w*.6+1.5);
+  for(const [p,q] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])ch.push(cx+ux*p*rl+nx*q*rt,.21,cz+uz*p*rl+nz*q*rt,p,q,...cor);
+  if(!c.perto||naPista(px,pz,0))continue;
+  m.box(px,2.7,pz,.18,5.4,.18,cinza,ang);m.box((px+hx)/2,5.4,(pz+hz)/2,1.9,.12,.12,cinza,ang);m.box(hx,5.3,hz,.6,.16,.35,lamp,ang)}
+ c.mesh=c.perto?m.done():null;if(c.b)gl.deleteBuffer(c.b);c.b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,c.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(ch),gl.STATIC_DRAW);c.n=ch.length/8}
+function desenhaPostes(){atualizaLuzes();const o=VOO||P,noit=noite()>0;LIM=12;
+ for(const c of CELS.values()){const d=dist(c.x,c.z,o.x,o.z),perto=d<300;if(LIM>0&&((perto&&!c.mesh)||(noit&&d<3600&&!c.b))){LIM--;c.perto=perto;montaCel(c)}if(c.mesh&&perto)draw(c.mesh,model(0,0,0))}}
+function luzChao(nt,vp){
+ if(!PC){const sh_=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);return o},p=gl.createProgram();
+  gl.attachShader(p,sh_(gl.VERTEX_SHADER,'attribute vec3 p,c;attribute vec2 u;uniform mat4 vp;varying vec2 q;varying vec4 k;void main(){gl_Position=vp*vec4(p,1.);if(p.y>.5)gl_Position.z-=1.6*vp[2][3]*.2;q=u;k=vec4(c,1.-smoothstep(1800.,3600.,gl_Position.w));}'));
+  gl.attachShader(p,sh_(gl.FRAGMENT_SHADER,'precision mediump float;uniform float nt;varying vec2 q;varying vec4 k;void main(){float a=max(0.,1.-dot(q,q));gl_FragColor=vec4(k.rgb,a*a*.5*nt*k.a);}'));
+  gl.linkProgram(p);PC={p,a:['p','u','c'].map(n=>gl.getAttribLocation(p,n)),u:n=>gl.getUniformLocation(p,n)}}
+ gl.useProgram(PC.p);PC.a.forEach(a=>gl.enableVertexAttribArray(a));
+ gl.uniformMatrix4fv(PC.u('vp'),false,vp);gl.uniform1f(PC.u('nt'),nt);const o=VOO||P;
+ for(const c of CELS.values()){if(!c.b||dist(c.x,c.z,o.x,o.z)>3600)continue;gl.bindBuffer(gl.ARRAY_BUFFER,c.b);
+  [[3,0],[2,12],[3,20]].forEach(([n,p],i)=>gl.vertexAttribPointer(PC.a[i],n,gl.FLOAT,false,32,p));gl.drawArrays(gl.TRIANGLES,0,c.n)}
+ farois()}
+let FB=null;
+function farois(){const frente=[],tras=[],freio=[],brilho=[],o=VOO||P,lista=P.car&&!cars.includes(P.car)?cars.concat(P.car):cars;
+ for(const c of lista){const v=c.v||0,meu=c===P.car;if(dist(c.x,c.z,o.x,o.z)>350)continue;if(meu||Math.abs(v)>.5)c.aceso=1;if(!c.aceso)continue;
+  const fx=Math.sin(c.a),fz=Math.cos(c.a),ponto=(d,f,l,y,p,q,cor)=>d.push(c.x+fx*f+fz*l,y,c.z+fz*f-fx*l,p,q,...cor),Q=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
+  /* freando: o meu pelo botao; os outros quando perdem velocidade ou param */
+  if(meu){c.fr=(B.B||K.s||K.arrowdown||B.C||K[' '])&&v>-.5?1:0}else{if(Math.abs(v)<.5||Math.abs(v)<Math.abs(c.pv||0)-.02)c.fr=12;else if(c.fr>0)c.fr--}c.pv=v;
+  for(const [p,q] of Q)ponto(frente,14+q*12,p*(q<0?1.3:4.6),.24,p,q,[1,.95,.78]);
+  const br=c.fr>0,R=[1,.04,.02],k=c.tipo==='moto'?1:ESCV,L=(c.mesh&&c.mesh.lant)||[{x:-.75,y:.8,z:-2.3,w:.3,h:.2},{x:.75,y:.8,z:-2.3,w:.3,h:.2}];
+  for(const l of L){const y=l.y*k+.12,z=l.z*k-.04,w=l.w*k*.6,h=l.h*k*.6;
+   for(const [p,q] of Q)ponto(br?freio:tras,z,l.x*k+p*w,y+q*h,p*.35,q*.35,R);
+   if(br)for(const [p,q] of Q)ponto(brilho,z-.02,l.x*k+p*w*3,y+q*h*3,p,q,R)}
+  /* no chao so quando freia */
+  if(br)for(const [p,q] of Q)ponto(brilho,-4.2+q*2,p*2,.25,p,q,R)}
+ FB=FB||gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,FB);
+ for(const [d,vezes] of [[frente,2],[tras,2],[freio,6],[brilho,1]]){if(!d.length)continue;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.DYNAMIC_DRAW);
+  [[3,0],[2,12],[3,20]].forEach(([n,p],i)=>gl.vertexAttribPointer(PC.a[i],n,gl.FLOAT,false,32,p));
+  for(let i=0;i<vezes;i++)gl.drawArrays(gl.TRIANGLES,0,d.length/8)}}
 function montaLuzes(chave_){const d=[],luz=(x,y,z,c,t)=>d.push(x,y,z,c[0],c[1],c[2],t);
- for(const v of RUAS){const av=/avenida|av\.|internacional/i.test(v.nome||''),passo=av?22:38;let falta=0;
-  for(let i=1;i<v.pts.length;i++){const a=v.pts[i-1],b=v.pts[i],L_=dist(a.x,a.z,b.x,b.z);if(!L_)continue;
-   for(;falta<L_;falta+=passo){const k=falta/L_;luz(a.x+(b.x-a.x)*k,5,a.z+(b.z-a.z)*k,av?[1,.92,.7]:[1,.66,.28],av?4.5:3.2)}falta-=L_}}
+ soltaCel();
+ for(const v of RUAS){const w=LARGURA[v.tipo];if(!w)continue;const av=/avenida|av\.|internacional/i.test(v.nome||''),passo=av?22:34;let falta=0,lado=1;
+  for(let i=1;i<v.pts.length;i++){const a=v.pts[i-1],b=v.pts[i],L_=dist(a.x,a.z,b.x,b.z);if(!L_)continue;const ux=(b.x-a.x)/L_,uz=(b.z-a.z)/L_;
+   for(;falta<L_;falta+=passo){lado=-lado;const x=a.x+ux*falta,z=a.z+uz*falta,key=Math.floor(x/CEL_L)+','+Math.floor(z/CEL_L);let c=CELS.get(key);
+    if(!c)CELS.set(key,c={x:(Math.floor(x/CEL_L)+.5)*CEL_L,z:(Math.floor(z/CEL_L)+.5)*CEL_L,q:[]});c.q.push([x,z,ux,uz,lado,w,av])}
+   falta-=L_}}
  PREDIOS.forEach((p,i)=>{if(i%3===0&&!p.oculto)luz(p.cx,(p.h||5)+.6,p.cz,i%2?[1,.85,.5]:[.75,.85,1],2.2)});
  const DESTAQUE={parque:[1,.3,.8],china:[1,.2,.2],planet:[.2,.8,1],dubai:[1,.8,.2],sax:[.8,.5,1],feira:[.3,1,.5],igreja:[1,.95,.8],cuias:[.4,1,.9],aeroporto:[.5,.7,1]},FESTA=[[1,.2,.3],[1,.85,.1],[.2,1,.5],[.2,.7,1],[1,.3,.9]];
  for(const l of LUGARES){if(!l.p)continue;const{x,z}=l.p,c=DESTAQUE[l.id];if(!c){luz(x,9,z,[1,.95,.85],9);continue}
@@ -1320,10 +1362,10 @@ function montaLuzes(chave_){const d=[],luz=(x,y,z,c,t)=>d.push(x,y,z,c[0],c[1],c
 let PL=null;
 function luzes(nt,vp,esc){
  if(!PL){const sh_=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);return o},p=gl.createProgram();
-  gl.attachShader(p,sh_(gl.VERTEX_SHADER,'attribute vec3 p,c;attribute float t;uniform mat4 vp;uniform float esc,mi;varying vec4 k;void main(){gl_Position=vp*vec4(p,1.);float w=max(gl_Position.w,1.);gl_PointSize=clamp(t*esc/w,mi*min(1.6+t/2.,7.),72.);k=vec4(c,1.-smoothstep(3600.,4400.,w));}'));
-  gl.attachShader(p,sh_(gl.FRAGMENT_SHADER,'precision mediump float;uniform float nt;varying vec4 k;void main(){float d=length(gl_PointCoord-.5)*2.;float a=(1.-smoothstep(.45,1.,d))*nt*k.a;gl_FragColor=vec4(k.rgb+vec3(1.-smoothstep(0.,.35,d))*.5,a);}'));
+  gl.attachShader(p,sh_(gl.VERTEX_SHADER,'attribute vec3 p,c;attribute float t;uniform mat4 vp;uniform float esc,mi;varying vec4 k;void main(){gl_Position=vp*vec4(p,1.);float w=max(gl_Position.w,1.);gl_PointSize=clamp(t*.45*esc/w,1.,mi*9.);k=vec4(c,.7*(1.-smoothstep(300.,1100.,w)));}'));
+  gl.attachShader(p,sh_(gl.FRAGMENT_SHADER,'precision mediump float;uniform float nt;varying vec4 k;void main(){float d=length(gl_PointCoord-.5)*2.;float a=(1.-smoothstep(.45,1.,d))*nt*k.a;gl_FragColor=vec4(k.rgb,a);}'));
   gl.linkProgram(p);PL={p,a:['p','c','t'].map(n=>gl.getAttribLocation(p,n)),u:n=>gl.getUniformLocation(p,n)}}
- const chave_=RUAS.length+'/'+PREDIOS.length+'/'+LUGARES.reduce((t,l)=>t+(l.p?Math.round(l.p.x+l.p.z):0),0);if(!LZ||LZ.chave!==chave_)montaLuzes(chave_);
+ atualizaLuzes();gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);luzChao(nt,vp);
  gl.useProgram(PL.p);gl.bindBuffer(gl.ARRAY_BUFFER,LZ.b);PL.a.forEach(a=>gl.enableVertexAttribArray(a));
  gl.vertexAttribPointer(PL.a[0],3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(PL.a[1],3,gl.FLOAT,false,28,12);gl.vertexAttribPointer(PL.a[2],1,gl.FLOAT,false,28,24);
  gl.uniformMatrix4fv(PL.u('vp'),false,vp);gl.uniform1f(PL.u('esc'),esc);gl.uniform1f(PL.u('mi'),gl.drawingBufferHeight/450);gl.uniform1f(PL.u('nt'),nt);
@@ -1350,7 +1392,7 @@ function render(){const dpr=Math.min(devicePixelRatio||1,2)*RES,w=Math.round(inn
  gl.uniform1f(gl.getUniformLocation(prog,'nt'),nt*.6);armas();gl.uniform1f(gl.getUniformLocation(prog,'nt'),nt);
  for(const b of tiros)draw(BALA,model(b.x,1.35,b.z,b.a),...b.cor);
  for(const s of manchas)draw(DISC,model(s.x,.2,s.z,0,0,.8,1,.8),...s.cor);
- for(const o of outdoors)if(dist(o.x,o.z,P.x,P.z)<200){draw(o.postes,model(o.x,0,o.z));if(o.tex){gl.bindTexture(gl.TEXTURE_2D,o.tex);draw(o.mesh,model(o.x,0,o.z),1,1,1);gl.bindTexture(gl.TEXTURE_2D,atlasTex)}}
+ desenhaPostes();for(const o of outdoors)if(dist(o.x,o.z,P.x,P.z)<200){draw(o.postes,model(o.x,0,o.z));if(o.tex){gl.bindTexture(gl.TEXTURE_2D,o.tex);draw(o.mesh,model(o.x,0,o.z),1,1,1);gl.bindTexture(gl.TEXTURE_2D,atlasTex)}}
  gl.bindTexture(gl.TEXTURE_2D,tex2);for(const p of placas){const d=dist(p.x,p.z,eye[0],eye[2]),k=clamp(d/28,1,2.4);draw(p.v.m,model(p.x,p.y,p.z,cam.yaw+Math.PI,0,k,k,1))}
  gl.bindTexture(gl.TEXTURE_2D,atlasTex);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
