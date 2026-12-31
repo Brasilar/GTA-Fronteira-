@@ -314,7 +314,7 @@ function toca(){if(fim||calado)return;const p=som.play();if(p&&p.then)p.then(()=
 som.addEventListener('playing',()=>acerta(true));
 som.addEventListener('pause',()=>{base=som.currentTime;marca=performance.now();estado()});
 setInterval(()=>acerta(false),400);
-porta.addEventListener('click',()=>{toca();abre()});
+porta.addEventListener('click',()=>{toca();abre();try{speechSynthesis.getVoices();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}});
 el('jogar').addEventListener('click',()=>{fim=true;const passo=()=>{if(som.volume>.06){som.volume-=.06;setTimeout(passo,70)}else som.pause()};passo();setTimeout(()=>som.pause(),1300)});
 bot.addEventListener('click',()=>{calado=!calado;bot.textContent=calado?'🔇':'🔊';if(calado)som.pause();else toca()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)som.pause();else if(entrou)toca();estado()});
@@ -1329,7 +1329,7 @@ function render(){const dpr=Math.min(devicePixelRatio||1,1.5)*RES,w=Math.round(i
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
  for(const c of cars)if(dist(c.x,c.z,P.x,P.z)<80)draw(DISC,model(c.x,.19,c.z,c.a,0,c.tipo==='moto'?.5:1.3*ESCV,1,c.tipo==='moto'?1.2:2.5*ESCV),0,0,0,.3);
  const anel=(q,r,cor)=>{draw(RING,model(q.x,0,q.z,0,0,r,2.4+Math.sin(tempo*4)*.4,r),...cor,.42);draw(CUBE,model(q.x,7+Math.sin(tempo*3)*.5,q.z,tempo*2,0,1.1,1.1,1.1),...cor,.9)};
- if(!G.mi&&oferta)anel(oferta,2.4,[1,.85,.15]);else if(G.mi){const s=G.mi.steps[G.mi.k];if(s&&s.x!==undefined)anel(s,(s.r||12)*.45,[1,.25,.3])}
+ if(!G.mi&&oferta)anel(oferta,2.4,[1,.85,.15]);else if(G.mi){const s=G.mi.steps[G.mi.k];if(s&&s.x!==undefined)anel(s,(s.r||12)*.45,s.cor||[1,.25,.3])}
  if(G.wp)anel(G.wp,3,[.7,.3,1]);gl.depthMask(true);gl.disable(gl.BLEND)}
 
 /* ===== Radar e mapa ===== */
@@ -3250,11 +3250,15 @@ function voltaPouso(h,R,titulo){if(!h.tour)h.tour={k:0};Object.assign(h.tour,{vo
  h.land=rotaPouso(h,R);big(titulo,'Pouso automático na pista',3.5);falaJ('Voltando para o aeroporto. Pouso automático.')}
 /* rota fixa: curva aberta ate a reta final, descida reta e rolagem ate parar na pista */
 function rotaPouso(h,R){const [s0]=R.sl(h.x,h.z),inv=s0>R.L0/2,p=q=>R.p(inv?R.L0-q:q,0),F=p(-650),T=p(100),E=p(Math.min(750,R.L0-80));
- const n=dist(F.x,F.z,T.x,T.z),ux=(T.x-F.x)/n,uz=(T.z-F.z)/n,D=clamp(dist(h.x,h.z,F.x,F.z)*.5,450,900),alto=GY+75,
-  A=[h.x,h.z],B=[h.x+Math.sin(h.a)*D,h.z+Math.cos(h.a)*D],C=[F.x-ux*D,F.z-uz*D],pts=[];
- for(let i=1;i<=160;i++){const t=i/160,m=1-t,c=j=>m*m*m*A[j]+3*m*m*t*B[j]+3*m*t*t*C[j]+t*t*t*[F.x,F.z][j];pts.push({x:c(0),z:c(1),y:h.y+(alto-h.y)*t*t*(3-2*t),f:0})}
+ const RC=420,a1=Math.atan2(T.x-F.x,T.z-F.z),M=v=>{v=((v%TAU)+TAU)%TAU;return v>TAU-.03?0:v},C=(q,a,g)=>({x:q.x+g*RC*Math.cos(a),z:q.z-g*RC*Math.sin(a)});
+ let m=null;for(const g of[1,-1]){const c1=C(h,h.a,g),c2=C(F,a1,g),d=dist(c1.x,c1.z,c2.x,c2.z),as=d>1?Math.atan2(c2.x-c1.x,c2.z-c1.z):a1,t1=M(g*(as-h.a)),t2=M(g*(a1-as)),L=RC*(t1+t2)+d;if(!m||L<m.L)m={g,c1,c2,d,as,t1,t2,L}}
+ const alto=GY+75,pts=[],arco=(c,a)=>({x:c.x-m.g*RC*Math.cos(a),z:c.z+m.g*RC*Math.sin(a)}),poe=(q,s)=>{const t=Math.min(1,s/Math.max(m.L,1));pts.push({x:q.x,z:q.z,y:h.y+(alto-h.y)*t*t*(3-2*t),f:0})};
+ for(let s=10;s<RC*m.t1;s+=10)poe(arco(m.c1,h.a+m.g*s/RC),s);
+ const P1=arco(m.c1,m.as),P2=arco(m.c2,m.as);for(let s=0;s<m.d;s+=10)poe({x:P1.x+(P2.x-P1.x)*s/m.d,z:P1.z+(P2.z-P1.z)*s/m.d},RC*m.t1+s);
+ for(let s=0;s<RC*m.t2;s+=10)poe(arco(m.c2,m.as+m.g*s/RC),RC*m.t1+m.d+s);
+ pts.push({x:F.x,z:F.z,y:alto,f:0});
  for(let i=1;i<=75;i++){const t=i/75;pts.push({x:F.x+(T.x-F.x)*t,z:F.z+(T.z-F.z)*t,y:alto+(GY-alto)*t,f:1})}
- const m=Math.ceil(dist(T.x,T.z,E.x,E.z)/10);for(let i=1;i<=m;i++){const t=i/m;pts.push({x:T.x+(E.x-T.x)*t,z:T.z+(E.z-T.z)*t,y:GY,f:2})}
+ const n=Math.ceil(dist(T.x,T.z,E.x,E.z)/10);for(let i=1;i<=n;i++){const t=i/n;pts.push({x:T.x+(E.x-T.x)*t,z:T.z+(E.z-T.z)*t,y:GY,f:2})}
  return{pts,i:0,E}}
 function passoPouso(h,dt){const L=h.land,P_=L.pts,q=P_[Math.min(L.i,P_.length-1)],resta=dist(h.x,h.z,L.E.x,L.E.z);
  const meta=q.f===0?95:q.f===1?60:Math.max(5,Math.min(60,Math.sqrt(12*resta)));h.v+=clamp(meta-h.v,-30*dt,30*dt);
@@ -3371,7 +3375,7 @@ function passoJato(dt){bPouso.style.display=JATO.fase==='ar'?'':'none';const h=J
    if(naFaixa&&chao<1&&alinhado&&h.v<95){h.fase='pouso';h.y=GY;h.a=Math.abs(adiff(h.a,R.ang))<1.6?R.ang:R.ang+Math.PI;const c=R.p(s,0);h.x=c.x;h.z=c.z;big('POUSO PERFEITO','',2)}
    else if(corredor){h.y=chao+GY+4;h.pit=.2;big('','Arremeta! Alinhe com a pista e reduza a velocidade',2)}
    else return preso(['Pouso proibido','O caça só pode descer no aeroporto. A Força Aérea cercou a aeronave.','PRESO','Aeronave apreendida pela Força Aérea','prisao'])}
-  const longe=dist(h.x,h.z,R.a.x,R.a.z);if(longe>4200){const v=Math.atan2(R.a.x-h.x,R.a.z-h.z);h.a+=adiff(v,h.a)*Math.min(1,dt*1.2)}
+  const longe=dist(h.x,h.z,R.a.x,R.a.z);if(longe>4200){const v=Math.atan2(R.a.x-h.x,R.a.z-h.z);h.a+=clamp(adiff(v,h.a),-.35,.35)*dt}
   diz(longe>4200?'Limite da fronteira: voltando.':!corredor&&alt<30?'⚠ Só pode pousar no aeroporto. SUBA!':corredor&&alt<80&&!h.inimigos.length&&!h.aneis.length?(h.v>=95?'Para pousar: puxe o joystick para trás até menos de 220 km/h.':alinhado?'Alinhado. Desça devagar até a pista.':'Alinhe o caça com a pista.'):h.inimigos.length?'Aviões inimigos: '+h.inimigos.length+'. Aponte e ATIRAR.':h.aneis.length?'Voe pelos anéis: faltam '+h.aneis.length+'.':G.mi?'Volte e pouse no aeroporto (seta do radar).':'Voo livre. Para pousar, volte à pista do aeroporto.')}
  const nx=h.x+Math.sin(h.a)*h.v*dt,nz=h.z+Math.cos(h.a)*h.v*dt;
  if(h.fase!=='taxi'&&!h.land){if(h.fase!=='ar'&&predioEm(nx,nz))h.v=0;else{h.x=nx;h.z=nz}}
@@ -3491,8 +3495,8 @@ function fala(t){const S=CINE;S.falou=false;if(!voz||!G.som||mudo)return;cala();
 const fundo=new Audio(MUSICA3);fundo.loop=true;fundo.volume=.18;const podeFundo=Math.abs(fundo.volume-.18)<.01;
 
 function plano(n){const S=CINE,[id,t]=S.h.cenas[n];S.n=n;S.t=0;const p=ponto(id,n);S.alvo={x:p.x,z:p.z};S.yaw=n*1.9+.6;
- P.x=p.x;P.z=p.z;try{povoar(10);for(let i=0;i<14;i++)gerenciaChunks(3);atualizaSatelite();atualizaPlacas()}catch(e){console.warn(e)}
- txt.textContent=t;fala(t)}
+ P.x=p.x;P.z=p.z;txt.textContent=t;fala(t);
+ setTimeout(()=>{if(CINE!==S||S.n!==n)return;try{povoar(10);for(let i=0;i<14;i++)gerenciaChunks(3);atualizaSatelite();atualizaPlacas()}catch(e){console.warn(e)}},250)}
 function abre(h,depois){if(CINE){return}if(!G.pronto){document.body.classList.remove('emcena');depois&&depois();return}
  CINE={h,depois,volta:{x:P.x,z:P.z,y:P.y,yaw:cam.yaw,a:P.a,vida:G.vida,stars:G.stars}};
  G.run=false;try{solta()}catch(e){}tocador.pause();sirene.pause();try{$('narra').pause()}catch(e){}if(mg)mg.gain.value=0;
@@ -3553,11 +3557,12 @@ const limpo=t=>String(t).toLowerCase().replace(/[^a-z0-9áàâãéêíóôõúç
 const roteiro=()=>FRASES.concat((window.FRASES_CINE||[]));
 let som=null;const fala0=speechSynthesis.speak.bind(speechSynthesis),cala0=speechSynthesis.cancel.bind(speechSynthesis);
 speechSynthesis.cancel=()=>{if(som){som.pause();som=null}cala0()};
-speechSynthesis.speak=async u=>{const i=roteiro().findIndex(f=>limpo(f)===limpo(u.text)),b=i<0?null:await ler('voz:'+(i+1));
+let temVozes=false;(function ver(){if(!DB)return setTimeout(ver,500);try{DB.transaction('kv').objectStore('kv').getAllKeys().onsuccess=e=>{if(e.target.result.some(k=>String(k).startsWith('voz:')))temVozes=true}}catch(e){}})();
+speechSynthesis.speak=async u=>{const i=roteiro().findIndex(f=>limpo(f)===limpo(u.text)),b=i<0||!temVozes?null:await ler('voz:'+(i+1));
  if(!b)return fala0(u);if(som)som.pause();som=new Audio(URL.createObjectURL(b));u.onstart&&u.onstart();som.onended=()=>u.onend&&u.onend();som.play().catch(()=>fala0(u))};
 const pausa=document.getElementById('pausa'),botao=(t,f)=>{const b=document.createElement('button');b.className='go s';b.textContent=t;b.onclick=f;pausa.appendChild(b)};
 const arq=document.createElement('input');arq.type='file';arq.accept='audio/*';arq.multiple=true;arq.hidden=true;document.body.appendChild(arq);
-arq.onchange=()=>{let n=0;for(const f of arq.files){const num=parseInt(f.name,10);if(num>0){grava('voz:'+num,f);n++}}big('VOZES',n+' áudios guardados no aparelho',3)};
+arq.onchange=()=>{let n=0;for(const f of arq.files){const num=parseInt(f.name,10);if(num>0){grava('voz:'+num,f);temVozes=true;n++}}big('VOZES',n+' áudios guardados no aparelho',3)};
 botao('🎙️ Carregar vozes (MP3)',()=>arq.click());
 
 /* falas na tela, uma de cada vez */
@@ -3800,6 +3805,136 @@ const extraV=window.desenhaExtra;window.desenhaExtra=()=>{extraV&&extraV();if(!t
   for(const l of[-1,1])draw(CUBE,model(x+Math.cos(an)*l*1.7,16,z-Math.sin(an)*l*1.7,an-l*.75,0,1,1,5.5),.2,2.4,.45)}
  draw(FEIXE,model(q.x,0,q.z,0,0,3,4,3),2,1.7,.1)};
 window.__pq={festa,get PQ(){return PQ},musica:musicaPQ,mun,loc,get vagas(){return vagas}};
+})();
+</script>
+<script>
+/* ===== AJUSTES: pouso no parque, escolha de missao, saida automatica, mira travada ===== */
+(()=>{
+const VI=window.VI, JATOS=['Primeiro voo','Voo clandestino','Esquadrão da fronteira'];
+/* toda vez que entrar no jogo, comeca pelo voo ate o parque */
+delete G.done[VI];
+const obrigado=()=>!G.done[VI];
+
+const CONT=[[14.8,0],[25,-27],[112,-78],[108,-235],[57,-345],[-68,-262],[-196,-146],[-30,-21],[-14.3,0]];
+function noPq(x,z,f){const q=window.__pq;if(!q||!q.PQ)return false;const [a,d]=q.loc(x,z);let dentro=false,lv=1e9;
+ for(let i=0,j=CONT.length-1;i<CONT.length;j=i++){const [ax,ay]=CONT[j],[bx,by]=CONT[i],dx=bx-ax,dy=by-ay;
+  if((ay>d)!==(by>d)&&a<ax+dx*(d-ay)/dy)dentro=!dentro;const t=clamp(((a-ax)*dx+(d-ay)*dy)/(dx*dx+dy*dy),0,1);lv=Math.min(lv,Math.hypot(a-ax-dx*t,d-ay-dy*t))}
+ return dentro||lv<f}
+/* lugar livre (sem predio e fora do parque) */
+function livre(cx,cz,r0,r1,folga){for(let r=r0;r<=r1;r+=2)for(let j=0;j<24;j++){const g=j/24*TAU,x=cx+Math.cos(g)*r,z=cz+Math.sin(g)*r;
+  if(!noPq(x,z,4)&&[[0,0],[folga,0],[-folga,0],[0,folga],[0,-folga]].every(([u,v])=>!predioEm(x+u,z+v)))return{x,z}}
+ return{x:cx,z:cz}}
+function entrada(a,d){const q=window.__pq;if(q&&q.PQ)return q.mun(a,d);const p=L('parque').p||{x:G.inicio.x+90,z:G.inicio.z+60};return{x:p.x+a,z:p.z+d}}
+function pousoParque(){const p=entrada(-11,14);return predioEm(p.x,p.z)?livre(p.x,p.z,2,40,4):p}
+
+/* ---------- pouso automatico do helicoptero + descer sozinho ---------- */
+let auto=null;
+function pousar_(x,z,fim){if(!VOO)return;auto={x,z,fim};DENTRO=false;B.A=B.B=B.F=0}
+function desceu(){const h=VOO;h.v=0;h.y=teto(h.x,h.z)+2.1;PARK=h;VOO=null;DENTRO=false;
+ P.x=h.x+Math.cos(h.a)*3.5;P.z=h.z-Math.sin(h.a)*3.5;P.y=0;colide(P,.45);P.a=cam.yaw;cam.pitch=.2;somHeli(0);solta()}
+const apeA=ape;ape=function(dt){
+ if(auto&&!VOO)auto=null;
+ if(auto){const h=VOO,dx=auto.x-h.x,dz=auto.z-h.z,d=Math.hypot(dx,dz);
+  if(!auto.desce&&d>2.5){const dif=adiff(Math.atan2(dx,dz),h.a);h.a+=clamp(dif,-.8,.8)*dt;
+   const v=clamp(d*.4,3,28)*(Math.abs(dif)>1.2?.35:1),m=Math.min(d,v*dt);h.x+=Math.sin(h.a)*m;h.z+=Math.cos(h.a)*m;
+   const alt=Math.max(teto(h.x,h.z)+4,14);h.y+=clamp(alt-h.y,-14*dt,14*dt);h.y=Math.max(h.y,teto(h.x,h.z)+3)}
+  else{auto.desce=true;const k=Math.min(1,dt*1.5);h.x+=dx*k;h.z+=dz*k;h.y=Math.max(teto(h.x,h.z)+2.1,h.y-8*dt)}
+  h.v=0;P.x=h.x;P.z=h.z;P.y=h.y;P.a=h.a;$('vel').textContent='Pousando…';
+  if(auto.desce&&Math.hypot(auto.x-h.x,auto.z-h.z)<1&&h.y<=teto(h.x,h.z)+2.2){const f=auto.fim;auto=null;desceu();f&&f()}
+  return}
+ const alvo=travado();
+ if(VOO&&alvo){const h=VOO,a=Math.atan2(alvo.x-h.x,alvo.z-h.z);if(Math.abs(joy.x)<.2)h.a+=clamp(adiff(a,h.a)*2,-1.3,1.3)*dt;cam.yaw+=clamp(adiff(a,cam.yaw)*2.5,-1.6,1.6)*dt;cam.idle=0}
+ apeA(dt);
+ /* dentro do parque nao pousa aeronave */
+ if(VOO&&VOO.y<14&&noPq(VOO.x,VOO.z,3)){VOO.y=14;P.y=14;if(tempo-ultimoAviso>3){ultimoAviso=tempo;big('','No parque não pousa: só pessoas e patinete',2)}}};
+let ultimoAviso=0;
+
+/* ---------- missao 1: voar ate a ENTRADA do parque (ao lado da Saveiro) ---------- */
+let chegou=false;
+const mk0=MISS[VI].mk;
+MISS[VI].d='Pegue o helicóptero perto das cuias e pouse na entrada do Parque dos Ervais.';
+MISS[VI].mk=()=>{chegou=false;const r=mk0();r.steps[1]={txt:'Siga a rota verde até a entrada do Parque dos Ervais: o pouso é automático',test:()=>{
+ const p=pousoParque();if(chegou)return true;
+ if(VOO){if(!auto&&dist(VOO.x,VOO.z,p.x,p.z)<45)pousar_(p.x,p.z,()=>{chegou=true;verParque()});return false}
+ if(!P.car&&dist(P.x,P.z,p.x,p.z)<20){verParque();return true}return false}};return r};
+function verParque(){const e=entrada(0,9),q=window.__pq;P.car=null;P.x=e.x;P.z=e.z;P.y=0;
+ const h=q&&q.PQ&&q.PQ.h||entrada(0,-24);P.a=cam.yaw=Math.atan2(h.x-P.x,h.z-P.z);cam.pitch=.08;cam.idle=0;if(zoomAntes===null)zoomAntes=cam.zoom||1;cam.zoom=1.7;bigT=0;$('big').style.opacity=0}
+
+/* ---------- veiculos sempre por perto ---------- */
+function helicopteroPerto(){if(VOO||TOPO)return;if(PARK&&dist(PARK.x,PARK.z,P.x,P.z)<45)return;const s=livre(P.x,P.z,11,60,5);PARK={x:s.x,z:s.z,y:2.1,a:P.a,v:0}}
+function carroPerto(){let c=cars.find(c=>c!==P.car&&c.tipo!=='moto'&&c.tipo!=='policia'&&!c.ai&&!c.ladrao&&dist(c.x,c.z,P.x,P.z)<30&&!noPq(c.x,c.z,2));
+ if(!c){let s=livre(P.x,P.z,6,30,2);const n=ruaPerto(s.x,s.z);if(n&&dist(n.x,n.z,P.x,P.z)<30&&!noPq(n.x,n.z,4))s=n;c=novoCarro(s.x,s.z,P.a,0xb9bcc0,'carro')}return c}
+
+/* ---------- escolher a proxima missao e o que vai usar ---------- */
+let veic='heli';
+const tela=document.createElement('div');tela.style.cssText='position:fixed;inset:0;z-index:30;background:#000d;overflow:auto;display:none;padding:14px;touch-action:pan-y';document.body.appendChild(tela);
+tela.addEventListener('touchmove',e=>e.stopPropagation());
+function botao(txt,f,pai){const b=document.createElement('button');b.className='go s';b.textContent=txt;b.style.cssText='display:block;width:min(92vw,460px);margin:6px auto';b.onclick=f;pai.appendChild(b);return b}
+function escolher(){if(obrigado()||JATO)return;G.run=false;solta();tocador.pause();sirene.pause();somHeli(0);desenha();tela.style.display='block'}
+function desenha(){tela.innerHTML='<h2 style="text-align:center;margin:6px">Escolha a próxima missão</h2><p style="text-align:center">O que você vai usar?</p>';
+ for(const [k,t] of[['heli','🚁 Helicóptero'],['carro','🚗 Carro'],['pe','🚶 A pé']])botao((veic===k?'✅ ':'')+t,()=>{veic=k;desenha()},tela);
+ const h=document.createElement('p');h.style.textAlign='center';h.textContent='Missão:';tela.appendChild(h);
+ MISS.forEach((m,i)=>{if(i!==VI)botao((G.done[i]?'✅ ':'▶ ')+m.n+' — R$ '+m.p,()=>comecar(i),tela)});
+ botao('Depois (andar livre)',fechar,tela)}
+function fechar(){tela.style.display='none';G.run=true;tocaMusica()}
+function comecar(i){tela.style.display='none';G.run=true;oferta=null;iniciar(i);
+ if(!JATOS.includes(MISS[i].n)){
+  if(veic==='heli'&&PARK&&!VOO){TOPO=null;VOO=PARK;PARK=null;P.car=null;VOO.v=0;P.x=VOO.x;P.z=VOO.z;P.y=VOO.y;cam.yaw=VOO.a;cam.pitch=.45;cam.idle=9}
+  if(veic==='carro'){const c=carroPerto();P.car=c;P.y=0;P.x=c.x;P.z=c.z;cam.yaw=P.a=c.a}}
+ tocaMusica()}
+botao('🎯 Escolher próxima missão',()=>{if(obrigado()){voltar();big('','Primeiro voe até o Parque dos Ervais',2.5);return}$('pausa').hidden=true;escolher()},$('pausa'));
+
+const iniA=iniciar;iniciar=function(i){if(obrigado()&&i!==VI){big('','Primeiro voe até o Parque dos Ervais',2.5);i=VI}
+ sair=false;querEscolher=false;iniA(i);
+ if(i!==VI){if(!JATOS.includes(MISS[i].n))helicopteroPerto(),carroPerto()}};
+
+const atras=()=>entrada(0,22);
+/* ---------- terminou a missao: desce do veiculo sozinho ---------- */
+let sair=false,querEscolher=false;
+function terminou(){sair=true;querEscolher=true}
+const misA=missoes;missoes=function(dt){
+ if(!G.mi&&oferta&&oferta.escolher&&dist(P.x,P.z,oferta.x,oferta.z)<(P.car?6:3)){oferta=null;escolher();return}
+ const M=G.mi;misA(dt);
+ /* marca bem na frente do helicoptero */
+ if(G.mi&&G.mi.i===VI){const k=G.mi.k,s=G.mi.steps[k];
+  /* luz amarela no proprio helicoptero */
+  const p=k===0&&PARK?{x:PARK.x,z:PARK.z}:pousoParque();
+  s.x=p.x;s.z=p.z;s.r=k===1?12:8;s.cor=[1,.85,.15];s.naRua=true;if(k===1&&rota.length>1)rota[1]={x:p.x,z:p.z};}
+ if(M&&!G.mi&&M.k>=M.steps.length){
+  if(M.i===VI){const p=atras();oferta={x:p.x,z:p.z,r:4,escolher:true};cooldown=0;bigT=0,$('big').style.opacity=0}
+  else terminou()}};
+const cenaA=encerraCena;encerraCena=function(){const antes=POLM;cenaA();if(antes&&!POLM)terminou()};
+
+/* ---------- caca: pousou, desce sozinho no aeroporto ---------- */
+let voouJ=false;
+function sairJato(dt){const h=JATO;if(h.fase==='ar'){voouJ=true;return}if(!voouJ||h.fase==='corrida')return;
+ h.v=Math.max(0,h.v-35*dt);B.A=0;joy.y=0;
+ if(h.v<5){h.v=0;$('jSai').click();if(!JATO){voouJ=false;PARK=null;helicopteroPerto();big('NO AEROPORTO','Pegue outro caça ou o helicóptero',3.5)}}}
+const passoA=passo;passo=function(dt){
+ passoA(dt);if(!G.run)return;
+ if(JATO){sair=false;sairJato(dt);return}voouJ=false;
+ if(CINE||CENA||AB||INT||ESQ||auto)return;
+ if(sair){
+  if(VOO){const p=(teto(VOO.x,VOO.z)<=0&&!noPq(VOO.x,VOO.z,4))?VOO:livre(VOO.x,VOO.z,4,90,5);pousar_(p.x,p.z);return}
+  if(P.car){P.car.v=0;entrar()}
+  sair=false;return}
+ if(querEscolher&&!P.car&&!VOO){querEscolher=false;helicopteroPerto();carroPerto();
+  setTimeout(function t(){if(G.mi||JATO)return;if(!G.run||CINE)return setTimeout(t,800);escolher()},1500)}};
+
+/* ---------- gangue: nao atira no voo ate o parque; depois a mira trava nela ---------- */
+const guerraA=guerraAerea;guerraAerea=function(dt){if(obrigado()){AGR.clear();repT=0;return}guerraA(dt)};
+function travado(){if(!VOO||auto||obrigado()||CENA||AB||INT||CINE)return null;return agressor()}
+const aviso=document.createElement('div');aviso.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;display:none;width:74px;height:74px;border:4px solid #ff2a2a;border-radius:50%';
+aviso.innerHTML='<div style="position:absolute;left:50%;top:84px;transform:translateX(-50%);white-space:nowrap;background:#b3151bdd;color:#fff;font:800 16px system-ui;padding:6px 12px;border-radius:8px">🎯 ATIRE NELE!</div><div style="position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#ff2a2a"></div>';
+document.body.appendChild(aviso);
+let olho=null;
+const camA=camera;camera=function(dt){const r=camA(dt),p=G.run?travado():null;aviso.style.display=p?'':'none';if(!p){olho=null;return r}
+ const h=VOO,a=Math.atan2(p.x-h.x,p.z-h.z),x=p.x-Math.sin(a)*20,z=p.z-Math.cos(a)*20;let y=14;
+ for(let k=0;k<=8;k++){const b=predioEm(x+(p.x-x)*k/10,z+(p.z-z)*k/10);if(b&&!b.oculto)y=Math.max(y,(b.h+3)/(1-k/10)+2)}
+ y=Math.min(y,60);if(!olho)olho=r[0].slice();const s=Math.min(1,dt*6);[x,y,z].forEach((v,i)=>olho[i]+=(v-olho[i])*s);
+ EYE=olho.slice();mira.style.display='none';painel.style.display='none';return[EYE,[p.x,1.4,p.z]]};
+const camC2=camera;camera=function(dt){const r=camC2(dt),b=$('bCasa');if(b){const v=!P.car&&!VOO&&!JATO&&!CINE&&!CENA&&!AB?'':'none';if(b.style.display!==v)b.style.display=v}return r};
+window.__ajustes={escolher,travado,pousoParque,noPq,get auto(){return auto}};
 })();
 </script>
 </body>
