@@ -1,18 +1,8 @@
-/* Guarda o jogo para abrir sem internet; com internet pega sempre a versão nova */
-const CACHE = 'fronteira-v5';
-const ARQUIVOS = ['manifest.json', 'tela.js', 'icone-192.png', 'icone-512.png'];
-self.addEventListener('install', e => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ARQUIVOS.map(a => c.add(a).catch(() => {})))));
-});
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', e => {
-  const r = e.request;
-  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin || r.headers.has('range')) return;
-  e.respondWith(
-    fetch(r).then(res => {
-      if (res.status === 200) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(r, copia)); }
-      return res;
-    }).catch(() => caches.match(r, { ignoreSearch: true }).then(c => c || (r.mode === 'navigate' ? caches.match('index.html') : Response.error())))
-  );
+/ sempre busca a versão nova; usa a cópia salva só se estiver sem internet
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET" || !e.request.url.startsWith(self.location.origin)) return;
+  e.respondWith(fetch(e.request).then(r => {
+    if (r.ok) { const copia = r.clone(); caches.open("fronteira").then(c => c.put(e.request, copia)); }
+    return r;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
