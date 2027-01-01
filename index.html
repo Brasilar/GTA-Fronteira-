@@ -3,15 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="manifest" href="manifest.json">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <title>Fronteira Livre: Ponta Porã (mapa real)</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1b14">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -4063,6 +4062,5 @@ const passoFluxo=passo;passo=function(dt){passoFluxo(dt);const S=AB||CENA||ESQ;i
  const presos=cars.filter(c=>c===P.car||Object.values(S).some(v=>v===c||(Array.isArray(v)&&v.some(q=>q===c||(q&&q.c===c))))),pos=presos.map(c=>[c,c.x,c.z,c.a]);
  for(const c of presos)c.parado=1;trafego(dt);for(const[c,x,z,a]of pos){c.parado=0;c.x=x;c.z=z;c.a=a}};
 </script>
-<script src="tela.js"></script>
 </body>
 </html>
