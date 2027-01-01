@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <title>Fronteira Livre: Ponta Porã (mapa real)</title>
 <style>
 :root{--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
@@ -932,7 +940,7 @@ function povoar(min=35){for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c.a
  for(let i=peds.length-1;i>=0;i--)if(dist(peds[i].x,peds[i].z,P.x,P.z)>200)peds.splice(i,1);
  let n=cars.filter(c=>c.ai&&!c.cop).length,g=0;while(n<26&&g++<30){const r=Math.random(),tp=r<.18?'moto':r<.36?'pickup':r<.60?'suv':r<.67?'policia':'carro';if(carroRua(tp,tp==='moto'?pick(PALETA_MOTO):tp==='suv'?pick(SUVPAL):tp==='policia'?0x14233f:pick(PALETA),min,230))n++}
  g=0;while(peds.length<44&&g++<50)gente(min<20?5:min,160)}
-function trafego(dt){for(const c of cars){if(c===P.car)continue;
+function trafego(dt){for(const c of cars){if(c===P.car||c.parado)continue;
   if(!c.ai){if(Math.abs(c.v)>.1){c.x+=Math.sin(c.a)*c.v*dt;c.z+=Math.cos(c.a)*c.v*dt;c.v*=1-2.5*dt;colide(c,1.2)}continue}
   if(dist(c.x,c.z,P.x,P.z)>300)continue;
   if(c.cop&&dist(c.x,c.z,P.x,P.z)<45){const k=cars.filter(o=>o.cop).indexOf(c)%4,[lx,lz]=[[0,-12],[-7,-3],[7,-3],[0,13]][k],h=P.car?P.car.a:P.a,
@@ -1319,30 +1327,33 @@ function montaCel(c){const ch=[],m=new MB(),cinza=hex(0x555b63),lamp=hex(0xffe2a
   m.box(px,2.7,pz,.18,5.4,.18,cinza,ang);m.box((px+hx)/2,5.4,(pz+hz)/2,1.9,.12,.12,cinza,ang);m.box(hx,5.3,hz,.6,.16,.35,lamp,ang)}
  c.mesh=c.perto?m.done():null;if(c.b)gl.deleteBuffer(c.b);c.b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,c.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(ch),gl.STATIC_DRAW);c.n=ch.length/8}
 function desenhaPostes(){atualizaLuzes();const o=VOO||P,noit=noite()>0;LIM=12;
- for(const c of CELS.values()){const d=dist(c.x,c.z,o.x,o.z),perto=d<300;if(LIM>0&&((perto&&!c.mesh)||(noit&&d<3600&&!c.b))){LIM--;c.perto=perto;montaCel(c)}if(c.mesh&&perto)draw(c.mesh,model(0,0,0))}}
+ for(const c of CELS.values()){const d=dist(c.x,c.z,o.x,o.z),perto=d<220;if(LIM>0&&((perto&&!c.mesh)||(noit&&d<1400&&!c.b))){LIM--;c.perto=perto;montaCel(c)}if(c.mesh&&perto)draw(c.mesh,model(0,0,0))}}
 function luzChao(nt,vp){
  if(!PC){const sh_=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);return o},p=gl.createProgram();
-  gl.attachShader(p,sh_(gl.VERTEX_SHADER,'attribute vec3 p,c;attribute vec2 u;uniform mat4 vp;varying vec2 q;varying vec4 k;void main(){gl_Position=vp*vec4(p,1.);if(p.y>.5)gl_Position.z-=1.6*vp[2][3]*.2;q=u;k=vec4(c,1.-smoothstep(1800.,3600.,gl_Position.w));}'));
+  gl.attachShader(p,sh_(gl.VERTEX_SHADER,'attribute vec3 p,c;attribute vec2 u;uniform mat4 vp;varying vec2 q;varying vec4 k;void main(){gl_Position=vp*vec4(p,1.);gl_Position.z-=.01+gl_Position.w*.00003;q=u;k=vec4(c,1.-smoothstep(400.,1300.,gl_Position.w));}'));
   gl.attachShader(p,sh_(gl.FRAGMENT_SHADER,'precision mediump float;uniform float nt;varying vec2 q;varying vec4 k;void main(){float a=max(0.,1.-dot(q,q));gl_FragColor=vec4(k.rgb,a*a*.5*nt*k.a);}'));
   gl.linkProgram(p);PC={p,a:['p','u','c'].map(n=>gl.getAttribLocation(p,n)),u:n=>gl.getUniformLocation(p,n)}}
  gl.useProgram(PC.p);PC.a.forEach(a=>gl.enableVertexAttribArray(a));
  gl.uniformMatrix4fv(PC.u('vp'),false,vp);gl.uniform1f(PC.u('nt'),nt);const o=VOO||P;
- for(const c of CELS.values()){if(!c.b||dist(c.x,c.z,o.x,o.z)>3600)continue;gl.bindBuffer(gl.ARRAY_BUFFER,c.b);
+ for(const c of CELS.values()){if(!c.b||dist(c.x,c.z,o.x,o.z)>1300)continue;gl.bindBuffer(gl.ARRAY_BUFFER,c.b);
   [[3,0],[2,12],[3,20]].forEach(([n,p],i)=>gl.vertexAttribPointer(PC.a[i],n,gl.FLOAT,false,32,p));gl.drawArrays(gl.TRIANGLES,0,c.n)}
  farois()}
-let FB=null;
+let FB=null,OLHO=[0,0,0];
 function farois(){const frente=[],tras=[],freio=[],brilho=[],o=VOO||P,lista=P.car&&!cars.includes(P.car)?cars.concat(P.car):cars;
- for(const c of lista){const v=c.v||0,meu=c===P.car;if(dist(c.x,c.z,o.x,o.z)>350)continue;if(meu||Math.abs(v)>.5)c.aceso=1;if(!c.aceso)continue;
+ for(const c of lista){const v=c.v||0,meu=c===P.car;if(dist(c.x,c.z,o.x,o.z)>350)continue;const pol=c.tipo==='policia'||c.tipo==='suv';if(meu||pol||c.cop||Math.abs(v)>.5)c.aceso=1;if(!c.aceso)continue;
   const fx=Math.sin(c.a),fz=Math.cos(c.a),ponto=(d,f,l,y,p,q,cor)=>d.push(c.x+fx*f+fz*l,y,c.z+fz*f-fx*l,p,q,...cor),Q=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
   /* freando: o meu pelo botao; os outros quando perdem velocidade ou param */
   if(meu){c.fr=(B.B||K.s||K.arrowdown||B.C||K[' '])&&v>-.5?1:0}else{if(Math.abs(v)<.5||Math.abs(v)<Math.abs(c.pv||0)-.02)c.fr=12;else if(c.fr>0)c.fr--}c.pv=v;
   for(const [p,q] of Q)ponto(frente,14+q*12,p*(q<0?1.3:4.6),.24,p,q,[1,.95,.78]);
-  const br=c.fr>0,R=[1,.04,.02],k=c.tipo==='moto'?1:ESCV,L=(c.mesh&&c.mesh.lant)||[{x:-.75,y:.8,z:-2.3,w:.3,h:.2},{x:.75,y:.8,z:-2.3,w:.3,h:.2}];
-  for(const l of L){const y=l.y*k+.12,z=l.z*k-.04,w=l.w*k*.6,h=l.h*k*.6;
-   for(const [p,q] of Q)ponto(br?freio:tras,z,l.x*k+p*w,y+q*h,p*.35,q*.35,R);
-   if(br)for(const [p,q] of Q)ponto(brilho,z-.02,l.x*k+p*w*3,y+q*h*3,p,q,R)}
-  /* no chao so quando freia */
-  if(br)for(const [p,q] of Q)ponto(brilho,-4.2+q*2,p*2,.25,p,q,R)}
+  const br=c.fr>0,R=[1,.04,.02],B_=[1,.97,.85],moto=c.tipo==='moto',k=moto?1:ESCV;
+  const L=moto?[{x:0,y:.6,z:-.975,w:.13,h:.09}]:pol?[{x:-.59,y:1.34,z:-2.12,w:.23,h:.28},{x:.59,y:1.34,z:-2.12,w:.23,h:.28}]:(c.mesh&&c.mesh.lant)||[{x:-.65,y:.8,z:-2.2,w:.28,h:.2},{x:.65,y:.8,z:-2.2,w:.28,h:.2}];
+  const F=moto?[{x:.09,y:.6,z:.44,w:.09,h:.09}]:pol?[{x:-.57,y:1.02,z:2.2,w:.22,h:.18},{x:.57,y:1.02,z:2.2,w:.22,h:.18}]:L.map(l=>({x:l.x*.92,y:l.y,z:-l.z,w:l.w,h:l.h*.7}));
+  /* so mostra a luz do lado que a camera enxerga */
+  const cam_=(OLHO[0]-c.x)*fx+(OLHO[2]-c.z)*fz,atras=cam_<L[0].z*k,na_frente=cam_>F[0].z*k;
+  const lamp=(g,l,z,cor,m,u)=>{for(const [p,q] of Q)ponto(g,z,l.x*k+p*l.w*k*m,l.y*k+.12+q*l.h*k*m,p*u,q*u,cor)};
+  if(atras){for(const l of L){lamp(br?freio:tras,l,l.z*k-.05,R,.6,.35);if(br)lamp(brilho,l,l.z*k-.07,R,1.3,1)}
+   if(br)for(const [p,q] of Q)ponto(brilho,L[0].z*k-1.3+q*1.6,p*(moto?.8:1.8),.25,p,q,R)}
+  if(na_frente)for(const l of F)lamp(tras,l,l.z*k+.05,B_,.7,.35)}
  FB=FB||gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,FB);
  for(const [d,vezes] of [[frente,2],[tras,2],[freio,6],[brilho,1]]){if(!d.length)continue;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.DYNAMIC_DRAW);
   [[3,0],[2,12],[3,20]].forEach(([n,p],i)=>gl.vertexAttribPointer(PC.a[i],n,gl.FLOAT,false,32,p));
@@ -1362,7 +1373,7 @@ function montaLuzes(chave_){const d=[],luz=(x,y,z,c,t)=>d.push(x,y,z,c[0],c[1],c
 let PL=null;
 function luzes(nt,vp,esc){
  if(!PL){const sh_=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);return o},p=gl.createProgram();
-  gl.attachShader(p,sh_(gl.VERTEX_SHADER,'attribute vec3 p,c;attribute float t;uniform mat4 vp;uniform float esc,mi;varying vec4 k;void main(){gl_Position=vp*vec4(p,1.);float w=max(gl_Position.w,1.);gl_PointSize=clamp(t*.45*esc/w,1.,mi*9.);k=vec4(c,.7*(1.-smoothstep(300.,1100.,w)));}'));
+  gl.attachShader(p,sh_(gl.VERTEX_SHADER,'attribute vec3 p,c;attribute float t;uniform mat4 vp;uniform float esc,mi;varying vec4 k;void main(){gl_Position=vp*vec4(p,1.);float w=max(gl_Position.w,1.);gl_PointSize=t<0.?clamp(-t*esc/w,mi*3.,mi*10.):clamp(t*.45*esc/w,1.,mi*9.);k=vec4(c,t<0.?1.-smoothstep(2500.,4000.,w):.7*(1.-smoothstep(200.,700.,w)));}'));
   gl.attachShader(p,sh_(gl.FRAGMENT_SHADER,'precision mediump float;uniform float nt;varying vec4 k;void main(){float d=length(gl_PointCoord-.5)*2.;float a=(1.-smoothstep(.45,1.,d))*nt*k.a;gl_FragColor=vec4(k.rgb,a);}'));
   gl.linkProgram(p);PL={p,a:['p','c','t'].map(n=>gl.getAttribLocation(p,n)),u:n=>gl.getUniformLocation(p,n)}}
  atualizaLuzes();gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);luzChao(nt,vp);
@@ -1370,6 +1381,7 @@ function luzes(nt,vp,esc){
  gl.vertexAttribPointer(PL.a[0],3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(PL.a[1],3,gl.FLOAT,false,28,12);gl.vertexAttribPointer(PL.a[2],1,gl.FLOAT,false,28,24);
  gl.uniformMatrix4fv(PL.u('vp'),false,vp);gl.uniform1f(PL.u('esc'),esc);gl.uniform1f(PL.u('mi'),gl.drawingBufferHeight/450);gl.uniform1f(PL.u('nt'),nt);
  gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,LZ.n);
+ luzesAereas();
  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(prog)}
 function render(){const dpr=Math.min(devicePixelRatio||1,2)*RES,w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  gl.viewport(0,0,w,h);const nt=noite();gl.uniform1f(gl.getUniformLocation(prog,'nt'),nt);gl.clearColor(.66-.63*nt,.81-.76*nt,.94-.82*nt,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);if(!G.pronto)return;
@@ -1399,7 +1411,7 @@ function render(){const dpr=Math.min(devicePixelRatio||1,2)*RES,w=Math.round(inn
  for(const c of cars)if(dist(c.x,c.z,P.x,P.z)<80)draw(DISC,model(c.x,.19,c.z,c.a,0,c.tipo==='moto'?.5:1.3*ESCV,1,c.tipo==='moto'?1.2:2.5*ESCV),0,0,0,.3);
  const anel=(q,r,cor)=>{draw(RING,model(q.x,0,q.z,0,0,r,2.4+Math.sin(tempo*4)*.4,r),...cor,.42);draw(CUBE,model(q.x,7+Math.sin(tempo*3)*.5,q.z,tempo*2,0,1.1,1.1,1.1),...cor,.9)};
  if(!G.mi&&oferta)anel(oferta,2.4,[1,.85,.15]);else if(G.mi){const s=G.mi.steps[G.mi.k];if(s&&s.x!==undefined)anel(s,(s.r||12)*.45,s.cor||[1,.25,.3])}
- if(G.wp)anel(G.wp,3,[.7,.3,1]);if(nt>0)luzes(nt,mul(persp(asp<1?1.25:1,asp,(VOO||JV)?2:.8,(VOO||JV)?4500:900),look(eye,at)),h/2/Math.tan((asp<1?1.25:1)/2));gl.depthMask(true);gl.disable(gl.BLEND)}
+ if(G.wp)anel(G.wp,3,[.7,.3,1]);OLHO=eye;if(nt>0)luzes(nt,mul(persp(asp<1?1.25:1,asp,(VOO||JV)?2:.8,(VOO||JV)?4500:900),look(eye,at)),h/2/Math.tan((asp<1?1.25:1)/2));gl.depthMask(true);gl.disable(gl.BLEND)}
 
 /* ===== Radar e mapa ===== */
 const rd=$('radar').getContext('2d');
@@ -3283,7 +3295,7 @@ let GRANDE=null;
 function aviaoGrande(){if(GRANDE)return GRANDE;const m=new MB(),br=hex(0xe9ecef),cz=hex(0x9aa0a8),esc=hex(0x23262c);
  m.box(0,.4,0,3.2,3,22,br);m.box(0,.2,12,2.6,2.4,2.2,br);m.box(0,0,13.6,1.6,1.5,1.2,cz);m.box(0,1.25,12.4,2.3,.7,1,esc);m.box(0,.8,-12.5,2,2,3.5,br);
  m.box(0,2.1,1,30,.35,4.2,cz);for(const x of[-10,-5.5,5.5,10]){m.box(x,1.35,2.4,1.3,1.3,3,br);m.box(x,1.35,4,.9,.9,.3,esc)}
- m.box(0,4.6,-12.6,.4,6,3.4,cz);m.box(0,7.6,-13,11,.3,2.6,cz);for(const x of[-1.9,1.9])m.box(x,-.8,0,.8,.8,5,esc);m.box(0,-1,9,.5,1,.8,esc);return GRANDE=m.done()}
+ m.box(0,4.6,-12.6,.4,6,3.4,cz);m.box(0,7.6,-13,11,.3,2.6,cz);for(const x of[-1.9,1.9])m.box(x,-.8,0,.8,.8,5,esc);m.box(0,-1,9,.5,1,.8,esc);GRANDE=m.done();GRANDE.aer=3;return GRANDE}
 /* tira do patio as construcoes pequenas que ficariam dentro dos avioes */
 let limpo='';
 function limpaPatio(){const V=vagas(),R=V.R,C=V.C,chave_=[PREDIOS.length,C.s|0,C.l|0].join();if(limpo===chave_)return;limpo=chave_;
@@ -4032,6 +4044,25 @@ const camA=camera;camera=function(dt){const r=camA(dt),p=G.run?travado():null;av
 const camC2=camera;camera=function(dt){const r=camC2(dt),b=$('bCasa');if(b){const v=!P.car&&!VOO&&!JATO&&!CINE&&!CENA&&!AB?'':'none';if(b.style.display!==v)b.style.display=v}return r};
 window.__ajustes={escolher,travado,pousoParque,noPq,get auto(){return auto}};
 })();
+
+/* ===== luzes de sinalizacao das aeronaves (noite) ===== */
+const AER=[];let AB_=null;HELI.aer=1;CACA.aer=2;
+const drawAer=draw;draw=function(m,M,...r){if(m&&m.aer){if(AER.length>60)AER.length=0;AER.push([m.aer,M.slice()])}return drawAer(m,M,...r)};
+function luzesAereas(){const d=[],t=performance.now()/1000,V=[1,.08,.05],G_=[.1,1,.3],B_=[1,1,1];
+ for(const [tipo,M] of AER){const p=(x,y,z,c,tam)=>d.push(M[0]*x+M[4]*y+M[8]*z+M[12],M[1]*x+M[5]*y+M[9]*z+M[13],M[2]*x+M[6]*y+M[10]*z+M[14],...c,-tam);
+  /* pontas das asas (esquerda vermelha, direita verde), cauda e pisca no alto */
+  const[w,wy,wz,cy,cz,by,bz]=tipo===1?[2.5,-.7,.4,2.9,-8.5,1.45,-1]:tipo===2?[5.7,-.05,-.8,3.35,-5.8,1.2,0]:[15.2,2.2,1,7.9,-13,2.5,3];
+  p(w,wy,wz,V,.32);p(-w,wy,wz,G_,.32);p(0,cy,cz,V,.34);
+  if(t%1.2<.12){p(0,cy+.15,cz-.2,B_,.6);p(w,wy+.1,wz,B_,.4);p(-w,wy+.1,wz,B_,.4)}
+  if((t+.5)%1<.3)p(0,by,bz,V,.55);
+  if(tipo===3){p(5.6,7.7,-13,V,.3);p(-5.6,7.7,-13,V,.3)}}
+ AER.length=0;if(!d.length)return;AB_=AB_||gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,AB_);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.DYNAMIC_DRAW);
+ [[3,0],[3,12],[1,24]].forEach(([n,o],i)=>gl.vertexAttribPointer(PL.a[i],n,gl.FLOAT,false,28,o));gl.drawArrays(gl.POINTS,0,d.length/7)}
+/* ===== na abordagem so para quem foi abordado: o resto do transito segue ===== */
+const passoFluxo=passo;passo=function(dt){passoFluxo(dt);const S=AB||CENA||ESQ;if(!S)return;
+ const presos=cars.filter(c=>c===P.car||Object.values(S).some(v=>v===c||(Array.isArray(v)&&v.some(q=>q===c||(q&&q.c===c))))),pos=presos.map(c=>[c,c.x,c.z,c.a]);
+ for(const c of presos)c.parado=1;trafego(dt);for(const[c,x,z,a]of pos){c.parado=0;c.x=x;c.z=z;c.a=a}};
 </script>
+<script src="tela.js"></script>
 </body>
 </html>
