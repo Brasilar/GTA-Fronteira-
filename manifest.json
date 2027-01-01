@@ -2,7 +2,7 @@
  "name": "Fronteira Livre: Ponta Porã",
  "short_name": "Fronteira",
  "lang": "pt-BR",
- "start_url": "./",
+ "start_url": "./",index.html
  "scope": "./",
  "display": "fullscreen",
  "orientation": "landscape",
