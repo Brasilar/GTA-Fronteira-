@@ -1,52 +1,72 @@
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
-  "display": "standalone",
-  "name": "brasilar.github",
-  "orientation": "any",
-  "scope": "/",
-  "short_name": "brasilar.github",
-  "start_url": "/",
-  "theme_color": "#000000",
+  "id": "./index.html",
+  "name": "Fronteira Livre: Ponta Porã",
+  "short_name": "Fronteira Livre",
+  "description": "Jogo em mapa real de Ponta Porã.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d1b14",
+  "theme_color": "#0d1b14",
+  "categories": [
+    "games"
+  ],
   "icons": [
     {
-      "src": "https://brasilar.github.io/GTA-Fronteira-/favicon.ico",
-      "type": "image/x-icon",
-      "sizes": "48x48",
-      "isSquare": true,
-      "isPng": false,
-      "isWebp": false,
-      "isJpg": false,
-      "width": 48,
-      "is512x512": false,
-      "is256x256": false,
-      "is192x192": false
+      "src": "icone-72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "https://brasilar.github.io/GTA-Fronteira-/favicon-32.png",
+      "src": "icone-128.png",
+      "sizes": "128x128",
       "type": "image/png",
-      "sizes": "32x32",
-      "isSquare": true,
-      "isPng": true,
-      "isWebp": false,
-      "isJpg": false,
-      "width": 32,
-      "is512x512": false,
-      "is256x256": false,
-      "is192x192": false
+      "purpose": "any"
     },
     {
-      "src": "https://brasilar.github.io/GTA-Fronteira-/apple-touch-icon.png",
+      "src": "icone-144.png",
+      "sizes": "144x144",
       "type": "image/png",
-      "sizes": "180x180",
-      "isSquare": true,
-      "isPng": true,
-      "isWebp": false,
-      "isJpg": false,
-      "width": 180,
-      "is512x512": false,
-      "is256x256": false,
-      "is192x192": false
+      "purpose": "any"
+    },
+    {
+      "src": "icone-152.png",
+      "sizes": "152x152",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-384.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icone-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
